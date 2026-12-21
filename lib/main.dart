@@ -1,8 +1,15 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/app_state.dart';
+import 'screens/about_screen.dart';
+import 'screens/contact_screen.dart';
 import 'screens/main_shell.dart';
+import 'screens/manage_products_screen.dart';
+import 'screens/orders_screen.dart';
+import 'screens/product_detail_screen.dart';
+import 'screens/product_form_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -83,6 +90,39 @@ class _SplashScreenState extends State<SplashScreen> {
         Future.delayed(const Duration(milliseconds: 1200)),
       ]);
       if (!mounted) return;
+      // Deep link versi web, cth: /app/?tab=1  /app/?p=3  /app/?screen=about
+      final q = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
+      if (q.containsKey('tab') || q.containsKey('p') || q.containsKey('screen')) {
+        final nav = Navigator.of(context);
+        nav.pushReplacement(MaterialPageRoute(
+            builder: (_) =>
+                MainShell(initialTab: int.tryParse(q['tab'] ?? '') ?? 0)));
+        final pid = int.tryParse(q['p'] ?? '');
+        Widget? extra;
+        if (pid != null) extra = ProductDetailScreen(productId: pid);
+        switch (q['screen']) {
+          case 'about':
+            extra = const AboutScreen();
+            break;
+          case 'contact':
+            extra = const ContactScreen();
+            break;
+          case 'orders':
+            extra = const OrdersScreen();
+            break;
+          case 'manage':
+            extra = const ManageProductsScreen();
+            break;
+          case 'add':
+            extra = const ProductFormScreen();
+            break;
+        }
+        if (extra != null) {
+          final w = extra;
+          nav.push(MaterialPageRoute(builder: (_) => w));
+        }
+        return;
+      }
       Navigator.of(context).pushReplacement(PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
         pageBuilder: (_, __, ___) =>

@@ -217,12 +217,9 @@ class _OBPage extends StatelessWidget {
             ),
           ),
         ),
-        Align(
-          alignment: align,
-          child: FractionallySizedBox(
-            widthFactor: 1.15,
-            child: Image.asset('assets/images/$image.jpg', fit: BoxFit.cover),
-          ),
+        Positioned.fill(
+          child: Image.asset('assets/images/$image.jpg',
+              fit: BoxFit.cover, alignment: align),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
