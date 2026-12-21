@@ -35,7 +35,10 @@ Future<void> shot(WidgetTester t, String name) async {
 
 Future<void> tapIt(WidgetTester t, Finder f) async {
   await pumpUntil(t, f);
-  await t.ensureVisible(f.first);
+  final el = f.first.evaluate().first;
+  if (Scrollable.maybeOf(el) != null) {
+    await Scrollable.ensureVisible(el, alignment: 0.5);
+  }
   await t.pump(const Duration(milliseconds: 300));
   await t.tap(f.first, warnIfMissed: false);
   await settle(t);
