@@ -334,95 +334,99 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             const SizedBox(height: 10),
             SizedBox(
               height: 92,
-              child: ReorderableListView.builder(
+              child: ListView(
                 scrollDirection: Axis.horizontal,
-                buildDefaultDragHandles: false,
-                itemCount: _images.length,
-                onReorder: (a, b) => setState(() {
-                  if (b > a) b -= 1;
-                  final x = _images.removeAt(a);
-                  _images.insert(b, x);
-                }),
-                footer: GestureDetector(
-                  onTap: _uploading ? null : _imageSheet,
-                  child: Container(
-                    width: 92,
-                    margin: const EdgeInsets.only(left: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.field,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFDDDDDD)),
-                    ),
-                    child: _uploading
-                        ? const Center(
-                            child: SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2)))
-                        : const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add_a_photo_outlined),
-                              SizedBox(height: 4),
-                              Text('Tambah', style: TextStyle(fontSize: 11)),
-                            ],
-                          ),
-                  ),
-                ),
-                itemBuilder: (c, i) => ReorderableDelayedDragStartListener(
-                  key: ValueKey('img-$i-${_images[i].hashCode}'),
-                  index: i,
-                  child: Container(
-                    width: 92,
-                    margin: const EdgeInsets.only(right: 10),
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                                color: AppColors.card,
-                                child: AppImage(_images[i], fit: BoxFit.cover)),
-                          ),
-                        ),
-                        if (i == 0)
-                          Positioned(
-                            left: 6,
-                            bottom: 6,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                  color: AppColors.black,
-                                  borderRadius: BorderRadius.circular(6)),
-                              child: const Text('Cover',
-                                  style: TextStyle(
-                                      color: Colors.white, fontSize: 9.5)),
+                children: [
+                  for (int i = 0; i < _images.length; i++)
+                    GestureDetector(
+                      key: ValueKey('img-$i-${_images[i].hashCode}'),
+                      onTap: i == 0
+                          ? null
+                          : () => setState(() {
+                                final x = _images.removeAt(i);
+                                _images.insert(0, x);
+                              }),
+                      child: Container(
+                        width: 92,
+                        margin: const EdgeInsets.only(right: 10),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Container(
+                                    color: AppColors.card,
+                                    child: AppImage(_images[i],
+                                        fit: BoxFit.contain)),
+                              ),
                             ),
-                          ),
-                        Positioned(
-                          right: 4,
-                          top: 4,
-                          child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _images.removeAt(i)),
-                            child: Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: const BoxDecoration(
-                                  color: Colors.white, shape: BoxShape.circle),
-                              child: const Icon(Icons.close, size: 14),
+                            if (i == 0)
+                              Positioned(
+                                left: 6,
+                                bottom: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: AppColors.black,
+                                      borderRadius: BorderRadius.circular(6)),
+                                  child: const Text('Cover',
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 9.5)),
+                                ),
+                              ),
+                            Positioned(
+                              right: 4,
+                              top: 4,
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _images.removeAt(i)),
+                                child: Container(
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle),
+                                  child: const Icon(Icons.close, size: 14),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
+                  if (_images.length < 6)
+                    GestureDetector(
+                      onTap: _uploading ? null : _imageSheet,
+                      child: Container(
+                        width: 92,
+                        decoration: BoxDecoration(
+                          color: AppColors.field,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFDDDDDD)),
+                        ),
+                        child: _uploading
+                            ? const Center(
+                                child: SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2)))
+                            : const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.add_a_photo_outlined),
+                                  SizedBox(height: 4),
+                                  Text('Tambah',
+                                      style: TextStyle(fontSize: 11)),
+                                ],
+                              ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Tekan lama untuk mengubah urutan. Foto pertama jadi cover.',
+            const Text('Ketuk foto untuk menjadikannya cover.',
                 style: TextStyle(fontSize: 11, color: AppColors.muted)),
 
             _label('Informasi Produk'),

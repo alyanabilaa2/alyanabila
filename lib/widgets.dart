@@ -318,7 +318,7 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Positioned.fill(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 18, 4, 4),
+                        padding: const EdgeInsets.fromLTRB(6, 14, 6, 2),
                         child: AppImage(product.cover, fit: BoxFit.contain),
                       ),
                     ),

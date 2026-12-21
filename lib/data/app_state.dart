@@ -245,7 +245,7 @@ class AppState extends ChangeNotifier {
         list.sort((a, b) => b.rating.compareTo(a.rating));
         break;
       case SortMode.name:
-        list.sort((a, b) => a.name.compareTo(b.name));
+        list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
         break;
     }
     return list;
