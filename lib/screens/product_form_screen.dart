@@ -43,7 +43,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final Set<int> _sizes =
       (widget.product?.sizes ?? [38, 39, 40, 41, 42, 43]).toSet();
   late final List<int> _colors =
-      List<int>.from(widget.product?.colors ?? [kColorPalette['Black']!]);
+      List<int>.from(widget.product?.colors ?? [kColorPalette['Hitam']!]);
   late final List<String> _images = List<String>.from(widget.product?.images ?? []);
   late bool _trending = widget.product?.trending ?? false;
   bool _saving = false;

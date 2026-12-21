@@ -18,6 +18,18 @@ void main() {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   // Web: aktifkan pohon aksesibilitas (pembaca layar & pengujian otomatis).
   if (kIsWeb) binding.ensureSemantics();
+  // Tampilkan pesan yang jelas (bukan layar abu-abu) bila ada error tampilan.
+  ErrorWidget.builder = (details) => Material(
+        color: Colors.white,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('Terjadi kesalahan:\n${details.exceptionAsString()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black87, fontSize: 13)),
+          ),
+        ),
+      );
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     systemNavigationBarColor: Colors.white,
