@@ -40,11 +40,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late String _category =
       widget.product?.category ?? widget.presetCategory ?? kCategories.first;
   late double _rating = widget.product?.rating ?? 4.5;
-  late Set<int> _sizes =
+  late final Set<int> _sizes =
       (widget.product?.sizes ?? [38, 39, 40, 41, 42, 43]).toSet();
-  late List<int> _colors =
+  late final List<int> _colors =
       List<int>.from(widget.product?.colors ?? [kColorPalette['Black']!]);
-  late List<String> _images = List<String>.from(widget.product?.images ?? []);
+  late final List<String> _images = List<String>.from(widget.product?.images ?? []);
   late bool _trending = widget.product?.trending ?? false;
   bool _saving = false;
   bool _uploading = false;
