@@ -70,8 +70,6 @@ void main() {
     await shot(t, 'home_filter_adidas');
     await tapIt(t, find.text('Semua'));
     await shot(t, 'home_after_all');
-    await t.fling(find.byType(CustomScrollView).first, const Offset(0, 1500), 3000);
-    await settle(t);
 
     // ---------- SEARCH ----------
     await tapIt(t, find.text('Cari sneakers, brand...'));
@@ -211,5 +209,13 @@ void main() {
     await tapIt(t, find.text('Notifikasi'));
     await shot(t, 'notifications');
     await back(t);
+
+    // ---------- TARIK UNTUK REFRESH (sinkron Supabase) ----------
+    await tab(t, 'Beranda');
+    await pumpUntil(t, find.text('Sedang Tren'));
+    await t.drag(find.byType(CustomScrollView).first, const Offset(0, 400));
+    await settle(t, 6000);
+    await pumpUntil(t, find.text('Sedang Tren'));
+    await shot(t, 'after_refresh');
   });
 }

@@ -46,7 +46,7 @@ jobs:
           script: |
             mkdir -p screenshots
             adb logcat -c || true
-            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart --no-pub || (adb logcat -d > screenshots/logcat.txt; adb logcat -d | grep -iE 'E2E>|FATAL|AndroidRuntime|flutter|ANR|lowmemory|Killing' | tail -150; exit 1)
+            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart --no-pub || (adb logcat -d -b crash | tail -80; adb logcat -d | grep -iE 'FATAL|AndroidRuntime|lowmemory|Killing|signal|backtrace|E/flutter|am_proc_died|ActivityManager' | tail -120; exit 1)
       - name: Publish screenshots to branch e2e-results
         if: always()
         run: |

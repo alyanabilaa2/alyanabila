@@ -199,7 +199,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   child: Container(
                                     color: AppColors.card,
                                     child: AppImage(images[i],
-                                        fit: BoxFit.contain),
+                                        fit: BoxFit.contain,
+                                        cacheWidth: 1200),
                                   ),
                                 ),
                               ),
@@ -253,7 +254,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     width: 1.6),
                               ),
                               clipBehavior: Clip.antiAlias,
-                              child: AppImage(images[i], fit: BoxFit.cover),
+                              child: AppImage(images[i], fit: BoxFit.cover, cacheWidth: 240),
                             ),
                           ),
                         ),

@@ -16,8 +16,14 @@ class AppImage extends StatelessWidget {
   final String src;
   final BoxFit fit;
   final Alignment alignment;
+
+  /// Lebar decode (px) agar hemat memori di HP; null = ukuran asli.
+  final int? cacheWidth;
   const AppImage(this.src,
-      {super.key, this.fit = BoxFit.contain, this.alignment = Alignment.center});
+      {super.key,
+      this.fit = BoxFit.contain,
+      this.alignment = Alignment.center,
+      this.cacheWidth = 700});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +39,10 @@ class AppImage extends StatelessWidget {
         child: Icon(Icons.image_not_supported_outlined, color: AppColors.muted));
     if (s.startsWith('asset:')) {
       img = Image.asset('assets/images/${s.substring(6)}.jpg',
-          fit: fit, alignment: alignment, errorBuilder: err);
+          fit: fit,
+          alignment: alignment,
+          cacheWidth: cacheWidth,
+          errorBuilder: err);
     } else if (s.startsWith('b64:')) {
       final bytes = _b64Cache.putIfAbsent(s, () {
         try {
@@ -43,11 +52,16 @@ class AppImage extends StatelessWidget {
         }
       });
       img = Image.memory(bytes,
-          fit: fit, alignment: alignment, gaplessPlayback: true, errorBuilder: err);
+          fit: fit,
+          alignment: alignment,
+          cacheWidth: cacheWidth,
+          gaplessPlayback: true,
+          errorBuilder: err);
     } else if (s.startsWith('http')) {
       img = Image.network(s,
           fit: fit,
           alignment: alignment,
+          cacheWidth: cacheWidth,
           errorBuilder: err,
           loadingBuilder: (c, child, p) => p == null
               ? child
