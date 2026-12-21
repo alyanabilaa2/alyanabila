@@ -10,6 +10,8 @@ late IntegrationTestWidgetsFlutterBinding binding;
 int _shot = 0;
 
 Future<void> pumpUntil(WidgetTester t, Finder f, {int seconds = 30}) async {
+  // ignore: avoid_print
+  print('E2E> tunggu $f');
   final end = DateTime.now().add(Duration(seconds: seconds));
   while (DateTime.now().isBefore(end)) {
     await t.pump(const Duration(milliseconds: 200));
@@ -27,6 +29,8 @@ Future<void> settle(WidgetTester t, [int ms = 900]) async {
 Future<void> shot(WidgetTester t, String name) async {
   await settle(t, 600);
   _shot++;
+  // ignore: avoid_print
+  print('E2E> screenshot $name');
   await binding.takeScreenshot('${_shot.toString().padLeft(2, '0')}_$name');
 }
 
@@ -49,7 +53,7 @@ Future<void> tab(WidgetTester t, String label) async {
 void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Semua fitur Atlete Trend', (t) async {
+  testWidgets('Semua fitur Atlete Trend', timeout: const Timeout(Duration(minutes: 12)), (t) async {
     entry.main();
     await binding.convertFlutterSurfaceToImage();
     await settle(t, 500);
