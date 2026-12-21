@@ -14,8 +14,9 @@ Future<bool> requireAccount(BuildContext context) async {
   if (app.loggedIn && !app.isGuest) return true;
   final go = await showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
     builder: (c) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
