@@ -273,15 +273,10 @@ void main() {
     await back(t);
     await tab(t, 'Keranjang');
     await tapIt(t, find.text('Lanjut ke Pembayaran'));
-    await tapIt(t, find.textContaining('Bayar Rp'));
-    await pumpUntil(t, find.text('Pesanan Berhasil!'), seconds: 40);
-    await tapIt(t, find.text('Lihat Pesanan Saya'));
-    await pumpUntil(t, find.text('Pesanan Saya'));
-    await tapIt(t, find.textContaining('AT-'));
-    await tapIt(t, find.text('Batalkan Pesanan'));
-    await tapIt(t, find.widgetWithText(TextButton, 'Batalkan'));
-    await pumpUntil(t, find.text('Dibatalkan'), seconds: 20);
-    await shot(t, 'buyer_cancelled');
+    // Tamu wajib masuk/daftar sebelum checkout.
+    await pumpUntil(t, find.text('Masuk Dulu Yuk'));
+    await shot(t, 'guest_must_login');
+    await tapIt(t, find.text('Nanti Saja'));
     // ---------- PANEL PENJUAL ----------
     await tab(t, 'Profil');
     await tapIt(t, find.text('Masuk / Daftar Akun'));

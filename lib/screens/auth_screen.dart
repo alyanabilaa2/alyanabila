@@ -6,9 +6,74 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'main_shell.dart';
 
+/// true bila pengguna diminta masuk saat checkout.
+bool pendingCheckout = false;
+
+/// Minta tamu masuk/daftar sebelum bayar. Mengembalikan true bila sudah boleh lanjut.
+Future<bool> requireAccount(BuildContext context) async {
+  if (app.loggedIn && !app.isGuest) return true;
+  final go = await showModalBottomSheet<String>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.lock_person_outlined, size: 40),
+            const SizedBox(height: 12),
+            const Text('Masuk Dulu Yuk',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            const Text(
+                'Untuk checkout dan membayar, kamu perlu punya akun. Keranjangmu tetap tersimpan.',
+                style: TextStyle(color: AppColors.sub, height: 1.4)),
+            const SizedBox(height: 20),
+            BlackButton(
+                label: 'Daftar Akun',
+                onTap: () => Navigator.pop(c, 'daftar')),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.black,
+                  side: const BorderSide(color: Color(0xFFDDDDDD)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(c, 'masuk'),
+                child: const Text('Saya Sudah Punya Akun'),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Nanti Saja',
+                    style: TextStyle(color: AppColors.sub)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (go == null || !context.mounted) return false;
+  pendingCheckout = true;
+  Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) =>
+          go == 'daftar' ? const RegisterScreen() : const LoginScreen()));
+  return false;
+}
+
 /// Masuk ke beranda dan hapus semua halaman sebelumnya.
 void goHome(BuildContext context) {
-  shellTab.value = 0;
+  // Kembali ke keranjang bila masuk karena mau checkout.
+  shellTab.value = pendingCheckout ? 3 : 0;
+  pendingCheckout = false;
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (_) => const MainShell()),
     (_) => false,

@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'auth_screen.dart';
 import 'checkout_screen.dart';
 import 'main_shell.dart';
 import 'product_detail_screen.dart';
@@ -164,10 +165,14 @@ class CartScreen extends StatelessWidget {
                       child: BlackButton(
                         label: 'Lanjut ke Pembayaran',
                         trailing: Icons.arrow_forward,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const CheckoutScreen())),
+                        onTap: () async {
+                          if (!await requireAccount(context)) return;
+                          if (!context.mounted) return;
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const CheckoutScreen()));
+                        },
                       ),
                     ),
                   ],
