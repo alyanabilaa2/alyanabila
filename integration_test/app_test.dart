@@ -34,6 +34,16 @@ Future<void> shot(WidgetTester t, String name) async {
 }
 
 Future<void> tapIt(WidgetTester t, Finder f) async {
+  // Coba cari; kalau belum terlihat, scroll halaman ke bawah sedikit demi sedikit.
+  for (int i = 0; i < 8 && f.evaluate().isEmpty; i++) {
+    await settle(t, 400);
+    if (f.evaluate().isNotEmpty) break;
+    final scrollables = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    if (scrollables.evaluate().isEmpty) break;
+    await t.drag(scrollables.last, const Offset(0, -250), warnIfMissed: false);
+    await settle(t, 300);
+  }
   await pumpUntil(t, f);
   final el = f.first.evaluate().first;
   if (Scrollable.maybeOf(el) != null) {
@@ -169,7 +179,7 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
     await shot(t, 'form_create');
-    await tapIt(t, find.widgetWithText(BlackButton, 'Tambah Produk'));
+    await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Produk'));
     await pumpUntil(t, find.text('Cari produk...'), seconds: 30);
     await t.enterText(find.byType(TextField).first, 'Test Sneaker');
     await settle(t);

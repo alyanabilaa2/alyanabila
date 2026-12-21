@@ -315,6 +315,17 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         leading: const BackChevron(),
         title: Text(_isEdit ? 'Ubah Produk' : 'Tambah Produk'),
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: BlackButton(
+            label: _isEdit ? 'Simpan Perubahan' : 'Simpan Produk',
+            icon: Icons.check,
+            busy: _saving,
+            onTap: _uploading ? null : _save,
+          ),
+        ),
+      ),
       body: Form(
         key: _form,
         child: ListView(
@@ -602,13 +613,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               subtitle: const Text('Produk muncul di halaman Beranda'),
               value: _trending,
               onChanged: (v) => setState(() => _trending = v),
-            ),
-            const SizedBox(height: 20),
-            BlackButton(
-              label: _isEdit ? 'Simpan Perubahan' : 'Tambah Produk',
-              icon: _isEdit ? Icons.check : Icons.add,
-              busy: _saving,
-              onTap: _uploading ? null : _save,
             ),
           ],
         ),

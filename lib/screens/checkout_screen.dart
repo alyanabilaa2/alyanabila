@@ -58,6 +58,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(leading: const BackChevron(), title: const Text('Pembayaran')),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: app,
+        builder: (context, _) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: BlackButton(
+              label: 'Bayar ${rupiah(app.total)}',
+              icon: Icons.lock_outline,
+              busy: _busy,
+              onTap: app.cart.isEmpty ? null : _place,
+            ),
+          ),
+        ),
+      ),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) => Form(
@@ -170,13 +184,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               _row('Ongkos Kirim', app.shipping == 0 ? 'Gratis' : rupiah(app.shipping)),
               const SizedBox(height: 6),
               _row('Total', rupiah(app.total), bold: true),
-              const SizedBox(height: 24),
-              BlackButton(
-                label: 'Bayar ${rupiah(app.total)}',
-                icon: Icons.lock_outline,
-                busy: _busy,
-                onTap: app.cart.isEmpty ? null : _place,
-              ),
             ],
           ),
         ),
