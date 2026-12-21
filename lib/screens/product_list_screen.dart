@@ -213,7 +213,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
               onPressed: _filterSheet, icon: const Icon(Icons.tune_rounded)),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: !app.isSeller
+          ? null
+          : FloatingActionButton.extended(
         heroTag: 'fab-list',
         backgroundColor: AppColors.black,
         foregroundColor: Colors.white,

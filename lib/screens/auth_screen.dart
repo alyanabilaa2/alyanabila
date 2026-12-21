@@ -297,6 +297,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _pass2 = TextEditingController();
   bool _hide = true;
   bool _agree = false;
+  String _role = 'pembeli';
   bool _busy = false;
 
   @override
@@ -320,6 +321,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _email.text.trim(),
       phone: _phone.text.trim(),
       password: _pass.text,
+      role: _role,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -327,8 +329,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
       toast(context, err);
       return;
     }
-    toast(context, 'Akun berhasil dibuat. Selamat datang!');
+    toast(context,
+        _role == 'penjual'
+            ? 'Akun penjual berhasil dibuat. Selamat datang!'
+            : 'Akun berhasil dibuat. Selamat datang!');
     goHome(context);
+  }
+
+  Widget _roleCard(String value, IconData icon, String title, String sub) {
+    final sel = _role == value;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _role = value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: sel ? AppColors.black : AppColors.field,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+                color: sel ? AppColors.black : const Color(0xFFE6E6E6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: sel ? Colors.white : AppColors.black),
+              const SizedBox(height: 10),
+              Text(title,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: sel ? Colors.white : AppColors.text)),
+              const SizedBox(height: 2),
+              Text(sub,
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      color: sel ? Colors.white70 : AppColors.sub)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -344,6 +384,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       title: 'Daftar Akun',
       subtitle: 'Buat akun baru untuk menyimpan pesanan dan profilmu.',
       children: [
+        const Text('Daftar sebagai',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _roleCard('pembeli', Icons.shopping_bag_outlined, 'Pembeli',
+                'Belanja sneakers'),
+            const SizedBox(width: 12),
+            _roleCard('penjual', Icons.storefront_outlined, 'Penjual',
+                'Kelola produk & pesanan'),
+          ],
+        ),
+        const SizedBox(height: 20),
         Form(
           key: _form,
           child: Column(

@@ -34,30 +34,22 @@ Future<void> shot(WidgetTester t, String name) async {
 }
 
 Future<void> scrollTo(WidgetTester t, Finder f) async {
-  for (int i = 0; i < 10 && f.evaluate().isEmpty; i++) {
-    await settle(t, 400);
+  // Scroll ke bawah dulu, lalu ke atas, sampai elemen ditemukan.
+  for (int i = 0; i < 18 && f.evaluate().isEmpty; i++) {
+    await settle(t, 300);
     if (f.evaluate().isNotEmpty) break;
     final scrollables = find.byWidgetPredicate(
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
     if (scrollables.evaluate().isEmpty) break;
-    await t.drag(scrollables.last, const Offset(0, -250), warnIfMissed: false);
+    final dy = i < 8 ? -250.0 : 250.0;
+    await t.drag(scrollables.last, Offset(0, dy), warnIfMissed: false);
     await settle(t, 300);
   }
   await pumpUntil(t, f);
 }
 
 Future<void> tapIt(WidgetTester t, Finder f) async {
-  // Coba cari; kalau belum terlihat, scroll halaman ke bawah sedikit demi sedikit.
-  for (int i = 0; i < 8 && f.evaluate().isEmpty; i++) {
-    await settle(t, 400);
-    if (f.evaluate().isNotEmpty) break;
-    final scrollables = find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-    if (scrollables.evaluate().isEmpty) break;
-    await t.drag(scrollables.last, const Offset(0, -250), warnIfMissed: false);
-    await settle(t, 300);
-  }
-  await pumpUntil(t, f);
+  await scrollTo(t, f);
   final el = f.first.evaluate().first;
   if (Scrollable.maybeOf(el) != null) {
     await Scrollable.ensureVisible(el, alignment: 0.5);
@@ -117,6 +109,7 @@ void main() {
     await shot(t, 'login');
     await tapIt(t, find.text('Daftar Sekarang'));
     await pumpUntil(t, find.text('Daftar Akun'));
+    await tapIt(t, find.text('Penjual'));
     await typeIn(t, find.widgetWithText(TextFormField, 'Nama Lengkap'), 'Penguji Otomatis');
     await typeIn(t, find.widgetWithText(TextFormField, 'Email'), email);
     await typeIn(t, find.widgetWithText(TextFormField, 'No. Telepon'), '081234567890');

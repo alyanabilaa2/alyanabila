@@ -39,6 +39,7 @@ class CategoriesScreen extends StatelessWidget {
         leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
         title: const Text('Kategori'),
         actions: [
+          if (app.isSeller)
           IconButton(
             tooltip: 'Tambah Produk',
             icon: const Icon(Icons.add_box_outlined),

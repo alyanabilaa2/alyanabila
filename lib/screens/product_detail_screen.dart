@@ -142,6 +142,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         },
                         icon: const Icon(Icons.ios_share_rounded, size: 24),
                       ),
+                      if (app.isSeller)
                       PopupMenuButton<String>(
                         icon: const Icon(Icons.more_vert),
                         shape: RoundedRectangleBorder(

@@ -204,6 +204,26 @@ class ProfileScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
+                              color: app.isSeller
+                                  ? AppColors.black
+                                  : AppColors.field,
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Text(
+                              app.isSeller
+                                  ? 'Penjual (Admin)'
+                                  : (app.isGuest ? 'Tamu' : 'Pembeli'),
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: app.isSeller
+                                      ? Colors.white
+                                      : AppColors.text)),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
                               color: app.online
                                   ? const Color(0xFFE8F5E9)
                                   : const Color(0xFFFFF3E0),
@@ -249,8 +269,11 @@ class ProfileScreen extends StatelessWidget {
                         () => push(const OrdersScreen())),
                     stat('${app.favorites.length}', 'Favorit',
                         () => shellTab.value = 2),
-                    stat('${app.products.length}', 'Produk',
-                        () => push(const ManageProductsScreen())),
+                    app.isSeller
+                        ? stat('${app.products.length}', 'Produk',
+                            () => push(const ManageProductsScreen()))
+                        : stat('${app.cartCount}', 'Keranjang',
+                            () => shellTab.value = 3),
                   ],
                 ),
               ),
@@ -260,20 +283,26 @@ class ProfileScreen extends StatelessWidget {
                 child: Text('Belanja',
                     style: TextStyle(color: AppColors.sub, fontSize: 12.5)),
               ),
-              tile(Icons.receipt_long_outlined, 'Pesanan Saya',
-                  () => push(const OrdersScreen()),
-                  trailing: '${app.orders.length}'),
+              if (!app.isSeller)
+                tile(Icons.receipt_long_outlined, 'Pesanan Saya',
+                    () => push(const OrdersScreen()),
+                    trailing: '${app.orders.length}'),
               tile(Icons.notifications_none, 'Notifikasi',
                   () => push(const NotificationsScreen()),
                   trailing: app.unreadCount > 0 ? '${app.unreadCount} baru' : null),
+              if (app.isSeller) ...[
               const Padding(
                 padding: EdgeInsets.only(left: 4, bottom: 4, top: 14),
-                child: Text('Admin Toko (CRUD)',
+                child: Text('Menu Penjual (Admin Toko)',
                     style: TextStyle(color: AppColors.sub, fontSize: 12.5)),
               ),
               tile(Icons.inventory_2_outlined, 'Kelola Produk',
                   () => push(const ManageProductsScreen()),
                   trailing: '${app.products.length}'),
+              tile(Icons.move_to_inbox_outlined, 'Pesanan Masuk',
+                  () => push(const OrdersScreen()),
+                  trailing: '${app.orders.length}'),
+              ],
               tile(Icons.sync, 'Sinkronkan dengan Supabase', () async {
                 if (!AppConfig.cloudConfigured || !app.online) {
                   toast(context, 'Supabase tidak terhubung, memakai data lokal');

@@ -33,6 +33,10 @@ class AppState extends ChangeNotifier {
   bool get loggedIn => session != null;
   bool get isGuest => session?['guest'] == true;
 
+  /// Akun penjual (admin toko) boleh mengelola produk & semua pesanan.
+  bool get isSeller => session?['role'] == 'penjual';
+  String? get _orderFilter => isSeller ? null : ownerKey;
+
   String userName = 'Pelanggan Atlete';
   String userEmail = 'pelanggan@atletetrend.id';
   String userPhone = '0812-3456-7890';
@@ -136,7 +140,7 @@ class AppState extends ChangeNotifier {
       }
       await prefs.setBool('cloud_seeded', true);
       await _db.replaceAll('products', rows.map(_cleanRow).toList());
-      final orderRows = await cloud.fetchOrders(ownerKey);
+      final orderRows = await cloud.fetchOrders(_orderFilter);
       await _db.replaceAll('orders', orderRows.map(_cleanRow).toList());
       await _loadLocal();
     } catch (e) {
@@ -591,7 +595,7 @@ class AppState extends ChangeNotifier {
     await _db.clear('orders');
     if (cloud.ready) {
       try {
-        final rows = await cloud.fetchOrders(ownerKey);
+        final rows = await cloud.fetchOrders(_orderFilter);
         await _db.replaceAll('orders', rows.map(_cleanRow).toList());
       } catch (_) {}
     }
@@ -620,7 +624,8 @@ class AppState extends ChangeNotifier {
       {required String name,
       required String email,
       required String phone,
-      required String password}) async {
+      required String password,
+      String role = 'pembeli'}) async {
     if (!cloud.ready) return 'Tidak terhubung ke server. Periksa internet kamu.';
     try {
       final u = await cloud.callUser('register_user', {
@@ -628,6 +633,7 @@ class AppState extends ChangeNotifier {
         'p_email': email,
         'p_phone': phone,
         'p_password': password,
+        'p_role': role,
       });
       await _applySession(u);
       await _addNotif('Akun berhasil dibuat 🎉', 'Selamat datang, $name!');

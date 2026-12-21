@@ -84,6 +84,24 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _kv('Subtotal', rupiah(o.subtotal)),
             _kv('Ongkir', o.shipping == 0 ? 'Gratis' : rupiah(o.shipping)),
             _kv('Total', rupiah(o.total)),
+            if (!app.isSeller && o.status == 'Diproses') ...[
+              const SizedBox(height: 18),
+              BlackButton(
+                label: 'Batalkan Pesanan',
+                icon: Icons.cancel_outlined,
+                onTap: () async {
+                  final ok = await confirmDialog(c,
+                      title: 'Batalkan pesanan?',
+                      message: 'Pesanan ${o.code} akan dibatalkan.',
+                      ok: 'Batalkan');
+                  if (!ok) return;
+                  if (c.mounted) Navigator.pop(c);
+                  await app.setOrderStatus(o, 'Dibatalkan');
+                  if (mounted) toast(context, 'Pesanan dibatalkan');
+                },
+              ),
+            ],
+            if (app.isSeller) ...[
             const SizedBox(height: 18),
             const Text('Ubah Status',
                 style: TextStyle(fontWeight: FontWeight.w600)),
@@ -110,6 +128,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   ),
               ],
             ),
+            ],
             const SizedBox(height: 20),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -157,7 +176,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: const BackChevron(), title: const Text('Pesanan Saya')),
+          leading: const BackChevron(),
+          title: Text(app.isSeller ? 'Pesanan Masuk' : 'Pesanan Saya')),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -229,7 +249,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(fmtDate(o.createdAt),
+                                  Text(
+                                      app.isSeller
+                                          ? '${fmtDate(o.createdAt)} • ${o.name}'
+                                          : fmtDate(o.createdAt),
                                       style: const TextStyle(
                                           color: AppColors.sub, fontSize: 12)),
                                   const SizedBox(height: 12),
