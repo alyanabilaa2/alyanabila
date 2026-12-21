@@ -72,7 +72,7 @@ void main() {
     await shot(t, 'home_after_all');
 
     // ---------- SEARCH ----------
-    await tapIt(t, find.text('Cari sneakers, brand...'));
+    await tapIt(t, find.text('Cari sneakers, merek...'));
     await pumpUntil(t, find.byType(TextField));
     await t.enterText(find.byType(TextField).first, 'samba');
     await settle(t);
