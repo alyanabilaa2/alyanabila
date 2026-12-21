@@ -802,6 +802,26 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Masuk ke panel penjual: login biasa + kode toko (sekali saja).
+  Future<String?> loginAsSeller(
+      String email, String password, String code) async {
+    final err = await login(email, password);
+    if (err != null) return err;
+    if (isSeller) return null;
+    try {
+      final u = await cloud.callUser('promote_to_seller', {
+        'p_token': session?['token'],
+        'p_code': code.trim().toUpperCase(),
+      });
+      await _applySession(u);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      await logout();
+      return e.toString();
+    }
+  }
+
   Future<void> loginAsGuest() async {
     session = {'guest': true, 'name': 'Tamu'};
     await prefs.setString('session', jsonEncode(session));

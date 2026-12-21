@@ -276,6 +276,122 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 26),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const SellerLoginScreen())),
+            icon: const Icon(Icons.storefront_outlined,
+                size: 18, color: AppColors.sub),
+            label: const Text('Masuk sebagai Penjual',
+                style: TextStyle(color: AppColors.sub, fontSize: 13)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ============================== MASUK PENJUAL ==============================
+/// Masuk ke panel penjual (admin). Butuh akun + kode toko rahasia.
+class SellerLoginScreen extends StatefulWidget {
+  const SellerLoginScreen({super.key});
+  @override
+  State<SellerLoginScreen> createState() => _SellerLoginScreenState();
+}
+
+class _SellerLoginScreenState extends State<SellerLoginScreen> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  final _code = TextEditingController();
+  bool _hide = true;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    final err =
+        await app.loginAsSeller(_email.text.trim(), _pass.text, _code.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (err != null) {
+      toast(context, err);
+      return;
+    }
+    toast(context, 'Masuk sebagai penjual. Selamat bekerja!');
+    goHome(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthScaffold(
+      showBack: true,
+      title: 'Panel Penjual',
+      subtitle:
+          'Khusus admin toko. Masuk dengan akunmu dan kode toko untuk mengelola produk, pesanan, dan chat pembeli.',
+      children: [
+        Form(
+          key: _form,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                decoration: _field('Email', Icons.mail_outline),
+                validator: (v) => _emailRe.hasMatch((v ?? '').trim())
+                    ? null
+                    : 'Masukkan email yang valid',
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _pass,
+                obscureText: _hide,
+                textInputAction: TextInputAction.next,
+                decoration: _field(
+                  'Password',
+                  Icons.lock_outline,
+                  suffix: IconButton(
+                    icon: Icon(_hide
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined),
+                    onPressed: () => setState(() => _hide = !_hide),
+                  ),
+                ),
+                validator: (v) =>
+                    (v ?? '').length < 6 ? 'Password minimal 6 karakter' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _code,
+                obscureText: true,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _submit(),
+                decoration: _field('Kode Toko', Icons.key_outlined),
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Kode toko wajib diisi' : null,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+            'Belum punya akun? Daftar dulu sebagai pembeli, lalu masuk di sini dengan kode toko untuk mengaktifkan akses penjual.',
+            style: TextStyle(color: AppColors.sub, fontSize: 12, height: 1.4)),
+        const SizedBox(height: 20),
+        BlackButton(
+            label: 'Masuk ke Panel Penjual', busy: _busy, onTap: _submit),
       ],
     );
   }
@@ -297,7 +413,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _pass2 = TextEditingController();
   bool _hide = true;
   bool _agree = false;
-  String _role = 'pembeli';
   bool _busy = false;
 
   @override
@@ -321,7 +436,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       email: _email.text.trim(),
       phone: _phone.text.trim(),
       password: _pass.text,
-      role: _role,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -329,46 +443,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       toast(context, err);
       return;
     }
-    toast(context,
-        _role == 'penjual'
-            ? 'Akun penjual berhasil dibuat. Selamat datang!'
-            : 'Akun berhasil dibuat. Selamat datang!');
+    toast(context, 'Akun berhasil dibuat. Selamat datang!');
     goHome(context);
-  }
-
-  Widget _roleCard(String value, IconData icon, String title, String sub) {
-    final sel = _role == value;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _role = value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: sel ? AppColors.black : AppColors.field,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: sel ? AppColors.black : const Color(0xFFE6E6E6)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: sel ? Colors.white : AppColors.black),
-              const SizedBox(height: 10),
-              Text(title,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: sel ? Colors.white : AppColors.text)),
-              const SizedBox(height: 2),
-              Text(sub,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      color: sel ? Colors.white70 : AppColors.sub)),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -384,19 +460,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       title: 'Daftar Akun',
       subtitle: 'Buat akun baru untuk menyimpan pesanan dan profilmu.',
       children: [
-        const Text('Daftar sebagai',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            _roleCard('pembeli', Icons.shopping_bag_outlined, 'Pembeli',
-                'Belanja sneakers'),
-            const SizedBox(width: 12),
-            _roleCard('penjual', Icons.storefront_outlined, 'Penjual',
-                'Kelola produk & pesanan'),
-          ],
-        ),
-        const SizedBox(height: 20),
         Form(
           key: _form,
           child: Column(
