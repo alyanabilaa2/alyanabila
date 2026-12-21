@@ -233,8 +233,12 @@ class OrderSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
           padding: const EdgeInsets.all(28),
+          child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight - 56),
+          child: IntrinsicHeight(
           child: Column(
             children: [
               const Spacer(),
@@ -294,6 +298,9 @@ class OrderSuccessScreen extends StatelessWidget {
               ),
             ],
           ),
+          ),
+          ),
+        ),
         ),
       ),
     );
