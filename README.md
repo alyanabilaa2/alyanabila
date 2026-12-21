@@ -24,6 +24,16 @@ Objek CRUD: **Produk Sneakers** (bukan catatan).
 - **Update** – edit semua data produk dari halaman detail atau menu *Kelola Produk*
 - **Delete** – hapus dengan konfirmasi (tombol / swipe)
 
+**Dua peran akun (satu APK)**
+- **Pembeli**: belanja, keranjang, checkout, lihat & batalkan pesanan sendiri, chat ke penjual
+- **Penjual (admin)**: kelola produk (CRUD), *Pesanan Masuk* dari semua pembeli + ubah status, balas chat pembeli
+- Halaman **Masuk** & **Daftar Akun** (password di-hash bcrypt di Supabase), opsi masuk sebagai tamu
+
+**Data selalu konsisten (realtime)**
+- Checkout memanggil fungsi `place_order` di Supabase: stok dicek & dikurangi dalam satu transaksi
+- Pesanan dibatalkan → stok otomatis kembali (`set_order_status`)
+- Supabase Realtime: perubahan produk/stok/pesanan/chat langsung muncul di HP pembeli & penjual
+
 **Fitur tambahan**
 - Onboarding 3 halaman, splash screen
 - Favorit (wishlist), keranjang (ubah ukuran & qty, hapus, clear all), ringkasan order + ongkir
