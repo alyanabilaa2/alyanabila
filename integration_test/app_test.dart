@@ -67,6 +67,17 @@ Future<void> tapIt(WidgetTester t, Finder f) async {
   await settle(t);
 }
 
+Future<void> typeIn(WidgetTester t, Finder f, String text) async {
+  await scrollTo(t, f);
+  final el = f.first.evaluate().first;
+  if (Scrollable.maybeOf(el) != null) {
+    await Scrollable.ensureVisible(el, alignment: 0.4);
+  }
+  await settle(t, 300);
+  await t.enterText(f.first, text);
+  await settle(t, 300);
+}
+
 Future<void> back(WidgetTester t) async {
   await tapIt(t, find.byIcon(Icons.arrow_back_ios_new_rounded));
 }
@@ -88,6 +99,23 @@ void main() {
     await tapIt(t, find.text('Jelajahi'));
     await shot(t, 'onboarding_2');
     await tapIt(t, find.text('LEWATI'));
+
+    // ---------- DAFTAR AKUN ----------
+    final email = 'e2e${DateTime.now().millisecondsSinceEpoch}@atletetrend.id';
+    await pumpUntil(t, find.text('Selamat Datang'), seconds: 30);
+    await shot(t, 'login');
+    await tapIt(t, find.text('Daftar Sekarang'));
+    await pumpUntil(t, find.text('Daftar Akun'));
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nama Lengkap'), 'Penguji Otomatis');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Email'), email);
+    await typeIn(t, find.widgetWithText(TextFormField, 'No. Telepon'), '081234567890');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Password'), 'rahasia123');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Ulangi Password'), 'rahasia123');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.byType(Checkbox));
+    await shot(t, 'register');
+    await tapIt(t, find.widgetWithText(BlackButton, 'Daftar'));
 
     // ---------- HOME ----------
     await pumpUntil(t, find.text('Sedang Tren'), seconds: 40);
@@ -183,12 +211,10 @@ void main() {
     // CREATE
     await tapIt(t, find.text('Tambah'));
     await tapIt(t, find.byKey(const Key('sample-3')));
-    await t.enterText(
-        find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
-    await t.enterText(find.widgetWithText(TextFormField, 'Merek'), 'Puma');
-    await t.enterText(find.widgetWithText(TextFormField, 'Harga'), '1250000');
-    await t.enterText(find.widgetWithText(TextFormField, 'Deskripsi'),
-        'Produk uji otomatis untuk memastikan CRUD berjalan.');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Merek'), 'Puma');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Harga'), '1250000');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Deskripsi'), 'Produk uji otomatis untuk memastikan CRUD berjalan.');
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
     await shot(t, 'form_create');
@@ -204,8 +230,7 @@ void main() {
             of: find.text('Test Sneaker E2E'), matching: find.byType(ListTile)),
         matching: find.byTooltip('Ubah')));
     await pumpUntil(t, find.text('Ubah Produk'));
-    await t.enterText(find.widgetWithText(TextFormField, 'Nama Produk'),
-        'Test Sneaker E2E Edited');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E Edited');
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
     await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Perubahan'));
@@ -243,5 +268,18 @@ void main() {
     await settle(t, 6000);
     await pumpUntil(t, find.text('Sedang Tren'));
     await shot(t, 'after_refresh');
+
+    // ---------- KELUAR & MASUK LAGI ----------
+    await tab(t, 'Profil');
+    await tapIt(t, find.text('Keluar dari Akun'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Keluar'));
+    await pumpUntil(t, find.text('Selamat Datang'), seconds: 20);
+    await typeIn(t, find.widgetWithText(TextFormField, 'Email'), email);
+    await typeIn(t, find.widgetWithText(TextFormField, 'Password'), 'rahasia123');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.widgetWithText(BlackButton, 'Masuk'));
+    await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
+    await shot(t, 'login_again');
   });
 }

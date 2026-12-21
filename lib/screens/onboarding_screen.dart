@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/app_state.dart';
 import '../widgets.dart';
+import 'auth_screen.dart';
 import 'main_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -43,8 +44,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Navigator.of(context).pop();
       return;
     }
-    Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainShell()));
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) =>
+            app.loggedIn ? const MainShell() : const LoginScreen()));
   }
 
   @override

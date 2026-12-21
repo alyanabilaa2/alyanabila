@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'data/app_state.dart';
 import 'screens/about_screen.dart';
+import 'screens/auth_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/manage_products_screen.dart';
@@ -140,7 +141,9 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.of(context).pushReplacement(PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
         pageBuilder: (_, __, ___) =>
-            app.onboarded ? const MainShell() : const OnboardingScreen(),
+            !app.onboarded
+            ? const OnboardingScreen()
+            : (app.loggedIn ? const MainShell() : const LoginScreen()),
         transitionsBuilder: (_, a, __, c) =>
             FadeTransition(opacity: a, child: c),
       ));

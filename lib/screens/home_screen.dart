@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/app_state.dart';
@@ -228,93 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _banner(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GestureDetector(
-        onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) =>
-                    const ProductListScreen(title: 'Musim Baru'))),
-        child: Container(
-          height: 160,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF3B3B3B), Color(0xFF6E6E6E), Color(0xFF9A9A9A)],
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              Positioned(
-                right: -6,
-                top: 0,
-                bottom: 0,
-                width: 160,
-                child: ShaderMask(
-                  shaderCallback: (r) => const LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Colors.transparent, Colors.black, Colors.black],
-                    stops: [0, 0.25, 1],
-                  ).createShader(r),
-                  blendMode: BlendMode.dstIn,
-                  child: Image.asset('assets/images/banner.jpg',
-                      fit: BoxFit.cover),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Musim Baru\nSemangat Baru',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 21,
-                            height: 1.15,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.3)),
-                    const SizedBox(height: 8),
-                    const Text('Temukan koleksi\nsneakers terbaru.',
-                        style: TextStyle(
-                            color: Colors.white70, fontSize: 11.5, height: 1.35)),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.black,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white24),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Belanja',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500)),
-                          SizedBox(width: 6),
-                          Icon(Icons.arrow_forward,
-                              size: 14, color: Colors.white),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _banner(BuildContext context) => const _BannerCarousel();
 
   Widget _brands() {
     final brands = app.brands;
@@ -412,5 +328,199 @@ class _BrandMark extends StatelessWidget {
         return Text(s,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12));
     }
+  }
+}
+
+class _Promo {
+  final String title;
+  final String subtitle;
+  final String image;
+  final List<Color> colors;
+  final bool dark;
+  final Widget Function() page;
+  const _Promo(this.title, this.subtitle, this.image, this.colors, this.dark,
+      this.page);
+}
+
+/// Banner promo yang bergeser otomatis setiap 4 detik.
+class _BannerCarousel extends StatefulWidget {
+  const _BannerCarousel();
+  @override
+  State<_BannerCarousel> createState() => _BannerCarouselState();
+}
+
+class _BannerCarouselState extends State<_BannerCarousel> {
+  final _pc = PageController();
+  Timer? _timer;
+  int _page = 0;
+
+  static final _promos = [
+    _Promo(
+        'Musim Baru\nSemangat Baru',
+        'Temukan koleksi\nsneakers terbaru.',
+        'banner',
+        const [Color(0xFF3B3B3B), Color(0xFF6E6E6E), Color(0xFF9A9A9A)],
+        true,
+        () => const ProductListScreen(title: 'Musim Baru')),
+    _Promo(
+        'Diskon Akhir\nTahun s/d 23%',
+        'Produk pilihan dengan\nharga spesial.',
+        'jordan_low',
+        const [Color(0xFFE9E2D6), Color(0xFFF1F0EE)],
+        false,
+        () => const ProductListScreen(title: 'Diskon', saleOnly: true)),
+    _Promo(
+        '100% Original\nSelalu Asli',
+        'Dicek satu per satu\nsebelum dikirim.',
+        'hero',
+        const [Color(0xFF111111), Color(0xFF2A2724)],
+        true,
+        () => const ProductListScreen(title: 'Semua Sneakers')),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_pc.hasClients) return;
+      final next = (_page + 1) % _promos.length;
+      _pc.animateToPage(next,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: SizedBox(
+        height: 160,
+        child: Stack(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: PageView.builder(
+                controller: _pc,
+                itemCount: _promos.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (c, i) => _slide(context, _promos[i]),
+              ),
+            ),
+            Positioned(
+              right: 14,
+              bottom: 12,
+              child: Row(
+                children: List.generate(
+                  _promos.length,
+                  (i) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.only(left: 4),
+                    width: i == _page ? 16 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: _promos[_page].dark
+                          ? (i == _page ? Colors.white : Colors.white54)
+                          : (i == _page ? AppColors.black : Colors.black26),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _slide(BuildContext context, _Promo p) {
+    final fg = p.dark ? Colors.white : AppColors.black;
+    return GestureDetector(
+      onTap: () =>
+          Navigator.push(context, MaterialPageRoute(builder: (_) => p.page())),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: p.colors,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: p.dark ? -6 : -10,
+              top: 0,
+              bottom: 0,
+              width: p.dark ? 170 : 200,
+              child: ShaderMask(
+                shaderCallback: (r) => const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Colors.transparent, Colors.black, Colors.black],
+                  stops: [0, 0.3, 1],
+                ).createShader(r),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset('assets/images/${p.image}.jpg',
+                    fit: p.dark ? BoxFit.cover : BoxFit.contain,
+                    cacheWidth: 600),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.title,
+                      style: TextStyle(
+                          color: fg,
+                          fontSize: 21,
+                          height: 1.15,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3)),
+                  const SizedBox(height: 8),
+                  Text(p.subtitle,
+                      style: TextStyle(
+                          color: fg.withValues(alpha: 0.72),
+                          fontSize: 11.5,
+                          height: 1.35)),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.black,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Belanja',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500)),
+                        SizedBox(width: 6),
+                        Icon(Icons.arrow_forward,
+                            size: 14, color: Colors.white),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

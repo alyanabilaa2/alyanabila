@@ -68,6 +68,28 @@ class CloudService {
     await _c.from('orders').delete().eq('id', id);
   }
 
+  // ---------------- AKUN (RPC Supabase) ----------------
+  /// Memanggil fungsi Postgres (register_user / login_user / ...).
+  /// Melempar [CloudError] berisi pesan yang ramah pengguna.
+  Future<Map<String, dynamic>> callUser(
+      String fn, Map<String, dynamic> params) async {
+    try {
+      final res = await _c.rpc(fn, params: params);
+      if (res == null) return {};
+      return Map<String, dynamic>.from(res as Map);
+    } on PostgrestException catch (e) {
+      throw CloudError(e.message);
+    } catch (e) {
+      throw CloudError('Tidak bisa terhubung ke server. Periksa internet kamu.');
+    }
+  }
+
+  Future<void> logoutUser(String token) async {
+    try {
+      await _c.rpc('logout_user', params: {'p_token': token});
+    } catch (_) {}
+  }
+
   // ---------------- STORAGE ----------------
   Future<String> uploadImage(Uint8List bytes) async {
     final path =
@@ -80,4 +102,11 @@ class CloudService {
         );
     return _c.storage.from(AppConfig.storageBucket).getPublicUrl(path);
   }
+}
+
+class CloudError implements Exception {
+  final String message;
+  CloudError(this.message);
+  @override
+  String toString() => message;
 }

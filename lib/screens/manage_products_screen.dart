@@ -141,7 +141,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                 border:
                                     Border.all(color: AppColors.cardBorder),
                               ),
-                              child: ListTile(
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: ListTile(
                                 contentPadding: const EdgeInsets.fromLTRB(
                                     8, 6, 4, 6),
                                 onTap: () => Navigator.push(
@@ -192,6 +194,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                     ),
                                   ],
                                 ),
+                              ),
                               ),
                             ),
                           );

@@ -28,6 +28,11 @@ class AppState extends ChangeNotifier {
   List<ShopOrder> orders = [];
   List<AppNotification> notifications = [];
 
+  /// Sesi akun yang sedang masuk (null = belum masuk).
+  Map<String, dynamic>? session;
+  bool get loggedIn => session != null;
+  bool get isGuest => session?['guest'] == true;
+
   String userName = 'Pelanggan Atlete';
   String userEmail = 'pelanggan@atletetrend.id';
   String userPhone = '0812-3456-7890';
@@ -39,6 +44,14 @@ class AppState extends ChangeNotifier {
     userEmail = prefs.getString('user_email') ?? userEmail;
     userPhone = prefs.getString('user_phone') ?? userPhone;
     userAddress = prefs.getString('user_address') ?? userAddress;
+    final rawSession = prefs.getString('session');
+    if (rawSession != null) {
+      try {
+        session = Map<String, dynamic>.from(jsonDecode(rawSession) as Map);
+      } catch (_) {
+        session = null;
+      }
+    }
 
     await _db.init();
     await cloud.init();
@@ -520,11 +533,27 @@ class AppState extends ChangeNotifier {
   }
 
   // ======================= PROFILE =======================
-  Future<void> saveProfile(
+  Future<String?> saveProfile(
       {required String name,
       required String email,
       required String phone,
-      required String address}) async {
+      required String address,
+      bool syncCloud = true}) async {
+    final token = session?['token'];
+    if (syncCloud && token is String && cloud.ready) {
+      try {
+        final u = await cloud.callUser('update_user_profile', {
+          'p_token': token,
+          'p_name': name,
+          'p_phone': phone,
+          'p_address': address,
+        });
+        session = {...?session, ...u};
+        await prefs.setString('session', jsonEncode(session));
+      } catch (e) {
+        return e.toString();
+      }
+    }
     userName = name;
     userEmail = email;
     userPhone = phone;
@@ -533,6 +562,75 @@ class AppState extends ChangeNotifier {
     await prefs.setString('user_email', email);
     await prefs.setString('user_phone', phone);
     await prefs.setString('user_address', address);
+    notifyListeners();
+    return null;
+  }
+
+  // ======================= AKUN =======================
+  Future<void> _applySession(Map<String, dynamic> u) async {
+    session = u;
+    await prefs.setString('session', jsonEncode(u));
+    await saveProfile(
+      name: (u['name'] ?? userName).toString(),
+      email: (u['email'] ?? userEmail).toString(),
+      phone: (u['phone'] ?? '').toString().isEmpty
+          ? userPhone
+          : u['phone'].toString(),
+      address: (u['address'] ?? '').toString().isEmpty
+          ? userAddress
+          : u['address'].toString(),
+      syncCloud: false,
+    );
+  }
+
+  /// Daftar akun baru. Mengembalikan pesan error, atau null bila berhasil.
+  Future<String?> register(
+      {required String name,
+      required String email,
+      required String phone,
+      required String password}) async {
+    if (!cloud.ready) return 'Tidak terhubung ke server. Periksa internet kamu.';
+    try {
+      final u = await cloud.callUser('register_user', {
+        'p_name': name,
+        'p_email': email,
+        'p_phone': phone,
+        'p_password': password,
+      });
+      await _applySession(u);
+      await _addNotif('Akun berhasil dibuat 🎉', 'Selamat datang, $name!');
+      await _loadLocal();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> login(String email, String password) async {
+    if (!cloud.ready) return 'Tidak terhubung ke server. Periksa internet kamu.';
+    try {
+      final u = await cloud.callUser(
+          'login_user', {'p_email': email, 'p_password': password});
+      await _applySession(u);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<void> loginAsGuest() async {
+    session = {'guest': true, 'name': 'Tamu'};
+    await prefs.setString('session', jsonEncode(session));
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    final token = session?['token'];
+    if (token is String && cloud.ready) await cloud.logoutUser(token);
+    session = null;
+    await prefs.remove('session');
     notifyListeners();
   }
 

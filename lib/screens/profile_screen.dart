@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'about_screen.dart';
+import 'auth_screen.dart';
 import 'contact_screen.dart';
 import 'main_shell.dart';
 import 'manage_products_screen.dart';
@@ -49,8 +50,13 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: email,
+                  readOnly: app.loggedIn && !app.isGuest,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(
+                      labelText: 'Email',
+                      helperText: app.loggedIn && !app.isGuest
+                          ? 'Email akun tidak dapat diubah'
+                          : null),
                   validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                           .hasMatch((v ?? '').trim())
                       ? null
@@ -73,13 +79,19 @@ class ProfileScreen extends StatelessWidget {
                   label: 'Simpan',
                   onTap: () async {
                     if (!form.currentState!.validate()) return;
-                    await app.saveProfile(
+                    final err = await app.saveProfile(
                       name: name.text.trim(),
                       email: email.text.trim(),
                       phone: phone.text.trim(),
                       address: address.text.trim(),
                     );
-                    if (c.mounted) Navigator.pop(c);
+                    if (!c.mounted) return;
+                    if (err != null) {
+                      toast(c, err);
+                      return;
+                    }
+                    Navigator.pop(c);
+                    toast(context, 'Profil berhasil disimpan');
                   },
                 ),
               ],
@@ -181,11 +193,11 @@ class ProfileScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(app.userName,
+                        Text(app.isGuest ? 'Tamu' : app.userName,
                             style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 3),
-                        Text(app.userEmail,
+                        Text(app.isGuest ? 'Belum masuk akun' : app.userEmail,
                             style: const TextStyle(color: AppColors.sub)),
                         const SizedBox(height: 6),
                         Container(
@@ -286,6 +298,26 @@ class ProfileScreen extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const OnboardingScreen()));
               }),
+              if (app.isGuest)
+                tile(Icons.login, 'Masuk / Daftar Akun', () {
+                  Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (_) => false);
+                }),
+              if (!app.isGuest)
+                tile(Icons.logout, 'Keluar dari Akun', () async {
+                  final ok = await confirmDialog(context,
+                      title: 'Keluar dari akun?',
+                      message: 'Kamu perlu masuk lagi untuk melanjutkan.',
+                      ok: 'Keluar');
+                  if (!ok || !context.mounted) return;
+                  await app.logout();
+                  shellTab.value = 0;
+                  if (!context.mounted) return;
+                  Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (_) => false);
+                }, color: AppColors.danger),
               tile(Icons.restart_alt, 'Atur Ulang Data Lokal', () async {
                 final ok = await confirmDialog(context,
                     title: 'Atur ulang data lokal?',
