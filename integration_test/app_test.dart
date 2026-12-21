@@ -1,0 +1,210 @@
+// Tes end-to-end: menekan semua fitur utama seperti pengguna asli
+// dan menyimpan screenshot setiap langkah.
+import 'package:atlete_trend/main.dart' as entry;
+import 'package:atlete_trend/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+late IntegrationTestWidgetsFlutterBinding binding;
+int _shot = 0;
+
+Future<void> pumpUntil(WidgetTester t, Finder f, {int seconds = 30}) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  while (DateTime.now().isBefore(end)) {
+    await t.pump(const Duration(milliseconds: 200));
+    if (f.evaluate().isNotEmpty) return;
+  }
+  throw TestFailure('Timeout menunggu: $f');
+}
+
+Future<void> settle(WidgetTester t, [int ms = 900]) async {
+  for (int i = 0; i < ms ~/ 100; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> shot(WidgetTester t, String name) async {
+  await settle(t, 600);
+  _shot++;
+  await binding.takeScreenshot('${_shot.toString().padLeft(2, '0')}_$name');
+}
+
+Future<void> tapIt(WidgetTester t, Finder f) async {
+  await pumpUntil(t, f);
+  await t.ensureVisible(f.first);
+  await t.pump(const Duration(milliseconds: 300));
+  await t.tap(f.first, warnIfMissed: false);
+  await settle(t);
+}
+
+Future<void> back(WidgetTester t) async {
+  await tapIt(t, find.byIcon(Icons.arrow_back_ios_new_rounded));
+}
+
+Future<void> tab(WidgetTester t, String label) async {
+  await tapIt(t, find.text(label).last);
+}
+
+void main() {
+  binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Semua fitur Atlete Trend', (t) async {
+    entry.main();
+    await binding.convertFlutterSurfaceToImage();
+    await settle(t, 500);
+
+    // ---------- ONBOARDING ----------
+    await pumpUntil(t, find.text('SKIP'), seconds: 60);
+    await shot(t, 'onboarding_1');
+    await tapIt(t, find.text('Explore Now'));
+    await shot(t, 'onboarding_2');
+    await tapIt(t, find.text('SKIP'));
+
+    // ---------- HOME ----------
+    await pumpUntil(t, find.text('Trending Now'), seconds: 40);
+    await shot(t, 'home');
+    await tapIt(t, find.text('Adidas'));
+    await shot(t, 'home_filter_adidas');
+    await tapIt(t, find.text('All'));
+
+    // ---------- SEARCH ----------
+    await tapIt(t, find.text('Search for sneakers, brands...'));
+    await pumpUntil(t, find.byType(TextField));
+    await t.enterText(find.byType(TextField).first, 'samba');
+    await settle(t);
+    expect(find.text('Adidas Samba'), findsWidgets);
+    await shot(t, 'search_samba');
+    await back(t);
+
+    // ---------- DETAIL + ADD TO CART ----------
+    await tapIt(t, find.text("Nike Air Force 1 '07"));
+    await pumpUntil(t, find.text('Add to Cart'));
+    await shot(t, 'detail');
+    await tapIt(t, find.text('Size Guide'));
+    await shot(t, 'size_guide');
+    await t.tapAt(const Offset(20, 60));
+    await settle(t);
+    await tapIt(t, find.text('42'));
+    await tapIt(t, find.text('Add to Cart'));
+    await pumpUntil(t, find.textContaining('masuk keranjang'));
+    await shot(t, 'added_to_cart');
+    await back(t);
+
+    // ---------- CART ----------
+    await tab(t, 'Cart');
+    await pumpUntil(t, find.textContaining('Your Cart'));
+    await shot(t, 'cart');
+    await tapIt(t, find.byIcon(Icons.add));
+    await settle(t);
+    await shot(t, 'cart_qty_plus');
+
+    // ---------- CHECKOUT ----------
+    await tapIt(t, find.text('Checkout'));
+    await pumpUntil(t, find.text('Metode Pembayaran'));
+    await shot(t, 'checkout');
+    await tapIt(t, find.text('Transfer Bank'));
+    await tapIt(t, find.textContaining('Bayar Rp'));
+    await pumpUntil(t, find.text('Pesanan Berhasil!'), seconds: 40);
+    await shot(t, 'order_success');
+    await tapIt(t, find.text('Lihat Pesanan Saya'));
+    await pumpUntil(t, find.textContaining('AT-'));
+    await shot(t, 'orders');
+    await tapIt(t, find.textContaining('AT-'));
+    await pumpUntil(t, find.text('Ubah Status'));
+    await shot(t, 'order_detail');
+    await tapIt(t, find.text('Dikirim').last);
+    await settle(t, 2000);
+    await tapIt(t, find.textContaining('AT-'));
+    await tapIt(t, find.text('Hapus Riwayat Pesanan'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
+    await settle(t, 2000);
+    await shot(t, 'orders_after_delete');
+    await back(t);
+
+    // ---------- FAVORITES ----------
+    await tab(t, 'Favorites');
+    await pumpUntil(t, find.textContaining('Favorites ('));
+    await shot(t, 'favorites');
+
+    // ---------- SHOP / CATEGORIES ----------
+    await tab(t, 'Shop');
+    await pumpUntil(t, find.text('Categories'));
+    await shot(t, 'categories');
+    await tapIt(t, find.text('Running'));
+    await pumpUntil(t, find.textContaining('produk'));
+    await shot(t, 'category_running');
+    await tapIt(t, find.byIcon(Icons.tune_rounded));
+    await pumpUntil(t, find.text('Filter & Urutkan'));
+    await tapIt(t, find.text('Harga Terendah'));
+    await shot(t, 'filter_sheet');
+    await tapIt(t, find.text('Terapkan'));
+    await shot(t, 'category_sorted');
+    await back(t);
+
+    // ---------- CRUD PRODUK ----------
+    await tab(t, 'Profile');
+    await pumpUntil(t, find.text('Kelola Produk'));
+    await shot(t, 'profile');
+    await tapIt(t, find.text('Kelola Produk'));
+    await pumpUntil(t, find.text('Produk Baru'));
+    await shot(t, 'manage_products');
+    await tapIt(t, find.text('Produk Baru'));
+    await pumpUntil(t, find.text('Foto Produk'));
+    // CREATE
+    await tapIt(t, find.text('Tambah'));
+    await tapIt(t, find.byKey(const Key('sample-3')));
+    await t.enterText(
+        find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
+    await t.enterText(find.widgetWithText(TextFormField, 'Brand'), 'Puma');
+    await t.enterText(find.widgetWithText(TextFormField, 'Harga'), '1250000');
+    await t.enterText(find.widgetWithText(TextFormField, 'Deskripsi'),
+        'Produk uji otomatis untuk memastikan CRUD berjalan.');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await shot(t, 'form_create');
+    await tapIt(t, find.widgetWithText(BlackButton, 'Tambah Produk'));
+    await pumpUntil(t, find.text('Cari produk...'), seconds: 30);
+    await t.enterText(find.byType(TextField).first, 'Test Sneaker');
+    await settle(t);
+    await pumpUntil(t, find.text('Test Sneaker E2E'), seconds: 30);
+    await shot(t, 'created');
+    // UPDATE
+    await tapIt(t, find.descendant(
+        of: find.ancestor(
+            of: find.text('Test Sneaker E2E'), matching: find.byType(ListTile)),
+        matching: find.byTooltip('Edit')));
+    await pumpUntil(t, find.text('Edit Produk'));
+    await t.enterText(find.widgetWithText(TextFormField, 'Nama Produk'),
+        'Test Sneaker E2E Edited');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Perubahan'));
+    await pumpUntil(t, find.text('Test Sneaker E2E Edited'), seconds: 30);
+    await shot(t, 'updated');
+    // DELETE
+    await tapIt(t, find.descendant(
+        of: find.ancestor(
+            of: find.text('Test Sneaker E2E Edited'),
+            matching: find.byType(ListTile)),
+        matching: find.byTooltip('Hapus')));
+    await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
+    await settle(t, 3000);
+    expect(find.text('Test Sneaker E2E Edited'), findsNothing);
+    await shot(t, 'deleted');
+    await back(t);
+
+    // ---------- ABOUT / CONTACT / NOTIF ----------
+    await tapIt(t, find.text('Tentang Atlete Trend'));
+    await pumpUntil(t, find.text('More\nThan a Store.'));
+    await shot(t, 'about');
+    await back(t);
+    await tapIt(t, find.text('Na Kontaktoni'));
+    await pumpUntil(t, find.text('Lokacioni Ynë'));
+    await shot(t, 'contact');
+    await back(t);
+    await tapIt(t, find.text('Notifikasi'));
+    await shot(t, 'notifications');
+    await back(t);
+  });
+}

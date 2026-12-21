@@ -150,6 +150,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       crossAxisSpacing: 8,
                       childAspectRatio: 1.25),
                   itemBuilder: (_, i) => GestureDetector(
+                    key: Key('sample-$i'),
                     onTap: () {
                       setState(() => _images.add('asset:${_sampleImages[i]}'));
                       Navigator.pop(c);

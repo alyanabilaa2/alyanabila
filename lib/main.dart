@@ -15,7 +15,9 @@ import 'theme.dart';
 import 'widgets.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // Web: aktifkan pohon aksesibilitas (pembaca layar & pengujian otomatis).
+  if (kIsWeb) binding.ensureSemantics();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     systemNavigationBarColor: Colors.white,
