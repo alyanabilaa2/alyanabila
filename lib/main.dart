@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'data/app_state.dart';
+import 'screens/main_shell.dart';
+import 'screens/onboarding_screen.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.white,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  ));
+  runApp(const AtleteApp());
+}
+
+class AtleteApp extends StatelessWidget {
+  const AtleteApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Atlete Trend',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      builder: (context, child) {
+        // Pada layar lebar (web/desktop) tampilkan seperti bingkai ponsel.
+        final w = MediaQuery.of(context).size.width;
+        if (w <= 560) return child!;
+        return ColoredBox(
+          color: const Color(0xFFE9E7E4),
+          child: Center(
+            child: Container(
+              width: 430,
+              margin: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x22000000),
+                      blurRadius: 40,
+                      offset: Offset(0, 12))
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(size: Size(430, MediaQuery.of(context).size.height - 32)),
+                child: child!,
+              ),
+            ),
+          ),
+        );
+      },
+      home: const SplashScreen(),
+    );
+  }
+}
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      await Future.wait([
+        app.init(),
+        Future.delayed(const Duration(milliseconds: 1200)),
+      ]);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 500),
+        pageBuilder: (_, __, ___) =>
+            app.onboarded ? const MainShell() : const OnboardingScreen(),
+        transitionsBuilder: (_, a, __, c) =>
+            FadeTransition(opacity: a, child: c),
+      ));
+    } catch (e) {
+      setState(() => error = e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.black,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AtLogo(
+                size: 74,
+                color: Colors.white,
+                align: CrossAxisAlignment.center),
+            const SizedBox(height: 40),
+            if (error == null)
+              const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white54))
+            else
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Gagal memuat: $error',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

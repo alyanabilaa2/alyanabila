@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+
+import '../data/app_state.dart';
+import '../theme.dart';
+import '../widgets.dart';
+import 'main_shell.dart';
+import 'product_list_screen.dart';
+
+class _Cat {
+  final String title;
+  final String subtitle;
+  final String image;
+  final String? category;
+  final bool sale;
+  const _Cat(this.title, this.subtitle, this.image,
+      {this.category, this.sale = false});
+}
+
+class CategoriesScreen extends StatelessWidget {
+  const CategoriesScreen({super.key});
+
+  static const _cats = [
+    _Cat('All Sneakers', '', 'jordan_high'),
+    _Cat('Lifestyle', 'Everyday Style', 'lifestyle_beige', category: 'Lifestyle'),
+    _Cat('Running', 'Performance', 'nb_silver', category: 'Running'),
+    _Cat('Classic', 'Timeless Models', 'superstar', category: 'Classic'),
+    _Cat('Chunky', 'Bold Looks', 'chunky', category: 'Chunky'),
+    _Cat('Slides & Sandals', 'Comfort First', 'slides',
+        category: 'Slides & Sandals'),
+    _Cat('Kids', 'Little Trends', 'kids_white', category: 'Kids'),
+    _Cat('Sale', 'Best Deals', 'jordan_low', sale: true),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
+        title: const Text('Categories'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const ProductListScreen(
+                        title: 'Search', autofocusSearch: true))),
+          ),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: app,
+        builder: (context, _) {
+          final w = MediaQuery.of(context).size.width;
+          return GridView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            itemCount: _cats.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: w > 600 ? 3 : 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.98,
+            ),
+            itemBuilder: (c, i) {
+              final cat = _cats[i];
+              final count = cat.sale
+                  ? app.countCategory(null, sale: true)
+                  : app.countCategory(cat.category);
+              final sub = cat.subtitle.isEmpty ? '$count Models' : cat.subtitle;
+              return GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductListScreen(
+                      title: cat.title,
+                      category: cat.category,
+                      saleOnly: cat.sale,
+                    ),
+                  ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Image.asset('assets/images/${cat.image}.jpg',
+                              fit: BoxFit.cover),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(cat.title,
+                                style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 3),
+                            Text(
+                                cat.subtitle.isEmpty
+                                    ? sub
+                                    : '$sub • $count',
+                                style: const TextStyle(
+                                    fontSize: 11, color: AppColors.sub)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

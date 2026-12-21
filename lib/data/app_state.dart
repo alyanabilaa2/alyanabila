@@ -1,0 +1,567 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models.dart';
+import 'cloud.dart';
+import 'seed.dart';
+import 'store.dart';
+
+enum SortMode { newest, priceLow, priceHigh, rating, name }
+
+/// State global aplikasi + seluruh operasi CRUD.
+class AppState extends ChangeNotifier {
+  final LocalStore _db = LocalStore.create();
+  final CloudService cloud = CloudService();
+  late SharedPreferences prefs;
+
+  bool loading = true;
+  bool syncing = false;
+  bool get online => cloud.ready;
+
+  List<Product> products = [];
+  Set<int> favorites = {};
+  final Map<int, int> _favRowIds = {};
+  List<CartItem> cart = [];
+  List<ShopOrder> orders = [];
+  List<AppNotification> notifications = [];
+
+  String userName = 'Atlete Member';
+  String userEmail = 'member@atletetrend.al';
+  String userPhone = '+355 68 123 4567';
+  String userAddress = 'Rr. Myslym Shyri, Tiranë';
+
+  Future<void> init() async {
+    prefs = await SharedPreferences.getInstance();
+    userName = prefs.getString('user_name') ?? userName;
+    userEmail = prefs.getString('user_email') ?? userEmail;
+    userPhone = prefs.getString('user_phone') ?? userPhone;
+    userAddress = prefs.getString('user_address') ?? userAddress;
+
+    await _db.init();
+    await cloud.init();
+
+    final seeded = prefs.getBool('seeded') ?? false;
+    if (!seeded) {
+      if (!cloud.ready) {
+        for (final p in seedProducts()) {
+          await _db.insert('products', p.toMap());
+        }
+      }
+      await prefs.setBool('seeded', true);
+      await _addNotif('Selamat datang di Atlete Trend 👟',
+          'Original brands. New trends. Temukan pasangan sneakers favoritmu.');
+    }
+
+    await _loadLocal();
+
+    if (cloud.ready) {
+      await syncFromCloud(silent: true);
+    }
+
+    if (!(prefs.getBool('demo_seeded') ?? false) && products.isNotEmpty) {
+      await _seedDemoCartAndFavorites();
+      await prefs.setBool('demo_seeded', true);
+      await _loadLocal();
+    }
+
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadLocal() async {
+    products = (await _db.all('products')).map(Product.fromMap).toList();
+    final favRows = await _db.all('favorites');
+    favorites = {};
+    _favRowIds.clear();
+    for (final r in favRows) {
+      final pid = (r['product_id'] as num).toInt();
+      favorites.add(pid);
+      _favRowIds[pid] = (r['id'] as num).toInt();
+    }
+    cart = (await _db.all('cart')).map(CartItem.fromMap).toList();
+    orders = (await _db.all('orders')).map(ShopOrder.fromMap).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    notifications = (await _db.all('notifications'))
+        .map(AppNotification.fromMap)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    // Bersihkan relasi yatim (produk sudah dihapus).
+    final ids = products.map((e) => e.id).toSet();
+    for (final c in List<CartItem>.from(cart)) {
+      if (!ids.contains(c.productId)) {
+        await _db.delete('cart', c.id!);
+        cart.remove(c);
+      }
+    }
+    for (final pid in Set<int>.from(favorites)) {
+      if (!ids.contains(pid)) {
+        await _db.deleteWhere('favorites', 'product_id', pid);
+        favorites.remove(pid);
+      }
+    }
+  }
+
+  /// Ambil data terbaru dari Supabase lalu simpan ke cache lokal (sqflite).
+  Future<String?> syncFromCloud({bool silent = false}) async {
+    if (!cloud.ready) return 'Supabase belum dikonfigurasi';
+    syncing = true;
+    if (!silent) notifyListeners();
+    String? err;
+    try {
+      var rows = await cloud.fetchProducts();
+      if (rows.isEmpty && !(prefs.getBool('cloud_seeded') ?? false)) {
+        await cloud.insertProducts(
+            seedProducts().map((e) => e.toMap()).toList());
+        rows = await cloud.fetchProducts();
+      }
+      await prefs.setBool('cloud_seeded', true);
+      await _db.replaceAll('products', rows.map(_cleanRow).toList());
+      final orderRows = await cloud.fetchOrders();
+      await _db.replaceAll('orders', orderRows.map(_cleanRow).toList());
+      await _loadLocal();
+    } catch (e) {
+      err = e.toString();
+    }
+    syncing = false;
+    notifyListeners();
+    return err;
+  }
+
+  /// Hanya ambil kolom yang dikenal tabel lokal.
+  Map<String, dynamic> _cleanRow(Map<String, dynamic> r) {
+    final m = Map<String, dynamic>.from(r);
+    m.remove('updated_at');
+    m.remove('inserted_at');
+    return m;
+  }
+
+  Future<void> _seedDemoCartAndFavorites() async {
+    Product? byName(String n) {
+      for (final p in products) {
+        if (p.name == n) return p;
+      }
+      return null;
+    }
+
+    for (final n in [
+      'Nike Dunk Low',
+      'New Balance 2002R',
+      'Adidas Samba',
+      'Nike Air Max 270',
+      'Nike Air Force 1 \'07',
+      'Air Jordan 1 High',
+    ]) {
+      final p = byName(n);
+      if (p != null && !favorites.contains(p.id)) {
+        await _db.insert('favorites', {'product_id': p.id});
+      }
+    }
+    final demoCart = [
+      ['Nike Air Force 1 \'07', 42, 'Light Bone'],
+      ['New Balance 530', 40, 'Grey'],
+      ['Adidas Campus 00s', 41, 'Black'],
+    ];
+    for (final d in demoCart) {
+      final p = byName(d[0] as String);
+      if (p == null) continue;
+      await _db.insert(
+          'cart',
+          CartItem(
+            productId: p.id!,
+            size: d[1] as int,
+            color: kColorPalette[d[2]] ?? 0xFF8E8E93,
+            colorName: d[2] as String,
+            qty: 1,
+          ).toMap());
+    }
+  }
+
+  // ======================= PRODUCT CRUD =======================
+  Product? productById(int id) {
+    for (final p in products) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  List<String> get brands {
+    final s = <String>{};
+    for (final p in products) {
+      s.add(p.brand);
+    }
+    final list = s.toList();
+    const order = ['Nike', 'Adidas', 'New Balance'];
+    list.sort((a, b) {
+      final ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia != -1 || ib != -1) {
+        return (ia == -1 ? 99 : ia).compareTo(ib == -1 ? 99 : ib);
+      }
+      return a.compareTo(b);
+    });
+    return list;
+  }
+
+  List<Product> query({
+    String text = '',
+    String? brand,
+    String? category,
+    bool saleOnly = false,
+    bool trendingOnly = false,
+    SortMode sort = SortMode.newest,
+    double? minPrice,
+    double? maxPrice,
+  }) {
+    final t = text.trim().toLowerCase();
+    final list = products.where((p) {
+      if (brand != null && p.brand != brand) return false;
+      if (category != null && p.category != category) return false;
+      if (saleOnly && !p.onSale) return false;
+      if (trendingOnly && !p.trending) return false;
+      if (minPrice != null && p.price < minPrice) return false;
+      if (maxPrice != null && p.price > maxPrice) return false;
+      if (t.isNotEmpty &&
+          !('${p.name} ${p.brand} ${p.category} ${p.colorName}')
+              .toLowerCase()
+              .contains(t)) {
+        return false;
+      }
+      return true;
+    }).toList();
+    switch (sort) {
+      case SortMode.newest:
+        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        break;
+      case SortMode.priceLow:
+        list.sort((a, b) => a.price.compareTo(b.price));
+        break;
+      case SortMode.priceHigh:
+        list.sort((a, b) => b.price.compareTo(a.price));
+        break;
+      case SortMode.rating:
+        list.sort((a, b) => b.rating.compareTo(a.rating));
+        break;
+      case SortMode.name:
+        list.sort((a, b) => a.name.compareTo(b.name));
+        break;
+    }
+    return list;
+  }
+
+  int countCategory(String? category, {bool sale = false}) =>
+      query(category: category, saleOnly: sale).length;
+
+  /// Upload foto ke Supabase Storage (jika online) atau simpan base64 lokal.
+  Future<String> storeImage(Uint8List bytes) async {
+    if (cloud.ready) {
+      try {
+        return await cloud.uploadImage(bytes);
+      } catch (_) {}
+    }
+    return 'b64:${base64Encode(bytes)}';
+  }
+
+  Future<String?> addProduct(Product p) async {
+    try {
+      if (cloud.ready) {
+        final row = await cloud.insertProduct(p.toMap());
+        final saved = Product.fromMap(row);
+        await _db.insert('products', {...saved.toMap(), 'id': saved.id});
+      } else {
+        await _db.insert('products', p.toMap());
+      }
+      await _addNotif('Produk ditambahkan', '${p.name} berhasil ditambahkan ke katalog.');
+      await _loadLocal();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> updateProduct(Product p) async {
+    try {
+      if (cloud.ready) await cloud.updateProduct(p.id!, p.toMap());
+      await _db.update('products', p.id!, p.toMap());
+      await _loadLocal();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> deleteProduct(Product p) async {
+    try {
+      if (cloud.ready) await cloud.deleteProduct(p.id!);
+      await _db.delete('products', p.id!);
+      await _db.deleteWhere('cart', 'product_id', p.id!);
+      await _db.deleteWhere('favorites', 'product_id', p.id!);
+      await _addNotif('Produk dihapus', '${p.name} telah dihapus dari katalog.');
+      await _loadLocal();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  // ======================= FAVORITES =======================
+  bool isFav(int? id) => id != null && favorites.contains(id);
+
+  Future<void> toggleFav(Product p) async {
+    final id = p.id!;
+    if (favorites.contains(id)) {
+      favorites.remove(id);
+      notifyListeners();
+      await _db.deleteWhere('favorites', 'product_id', id);
+    } else {
+      favorites.add(id);
+      notifyListeners();
+      final rid = await _db.insert('favorites', {'product_id': id});
+      _favRowIds[id] = rid;
+    }
+  }
+
+  List<Product> get favoriteProducts =>
+      products.where((p) => favorites.contains(p.id)).toList();
+
+  // ======================= CART =======================
+  int get cartCount => cart.fold(0, (a, b) => a + b.qty);
+
+  double get subtotal {
+    double s = 0;
+    for (final c in cart) {
+      final p = productById(c.productId);
+      if (p != null) s += p.price * c.qty;
+    }
+    return s;
+  }
+
+  double get shipping => (subtotal >= 100 || cart.isEmpty) ? 0 : 5;
+  double get total => subtotal + shipping;
+
+  Future<void> addToCart(Product p, int size, int color, String colorName, int qty) async {
+    final existing = cart.where((c) =>
+        c.productId == p.id && c.size == size && c.color == color);
+    if (existing.isNotEmpty) {
+      final c = existing.first;
+      final upd = c.copyWith(qty: c.qty + qty);
+      await _db.update('cart', c.id!, upd.toMap());
+    } else {
+      await _db.insert(
+          'cart',
+          CartItem(
+                  productId: p.id!,
+                  size: size,
+                  color: color,
+                  colorName: colorName,
+                  qty: qty)
+              .toMap());
+    }
+    cart = (await _db.all('cart')).map(CartItem.fromMap).toList();
+    notifyListeners();
+  }
+
+  Future<void> updateCartItem(CartItem c) async {
+    if (c.qty <= 0) {
+      await removeCartItem(c);
+      return;
+    }
+    final i = cart.indexWhere((e) => e.id == c.id);
+    if (i >= 0) cart[i] = c;
+    notifyListeners();
+    await _db.update('cart', c.id!, c.toMap());
+  }
+
+  Future<void> removeCartItem(CartItem c) async {
+    cart.removeWhere((e) => e.id == c.id);
+    notifyListeners();
+    await _db.delete('cart', c.id!);
+  }
+
+  Future<void> clearCart() async {
+    cart = [];
+    notifyListeners();
+    await _db.clear('cart');
+  }
+
+  // ======================= ORDERS =======================
+  Future<ShopOrder?> checkout({
+    required String name,
+    required String phone,
+    required String address,
+    required String payment,
+  }) async {
+    if (cart.isEmpty) return null;
+    final lines = <OrderLine>[];
+    for (final c in cart) {
+      final p = productById(c.productId);
+      if (p == null) continue;
+      lines.add(OrderLine(
+        productId: p.id!,
+        name: p.name,
+        image: p.cover,
+        size: c.size,
+        colorName: c.colorName,
+        qty: c.qty,
+        price: p.price,
+      ));
+    }
+    final now = DateTime.now();
+    final code =
+        'AT-${now.year % 100}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${(now.millisecondsSinceEpoch % 100000).toString().padLeft(5, '0')}';
+    var order = ShopOrder(
+      code: code,
+      lines: lines,
+      subtotal: subtotal,
+      shipping: shipping,
+      total: total,
+      name: name,
+      phone: phone,
+      address: address,
+      payment: payment,
+      status: 'Diproses',
+      createdAt: now.millisecondsSinceEpoch,
+    );
+    if (cloud.ready) {
+      try {
+        final row = await cloud.insertOrder(order.toMap());
+        final saved = ShopOrder.fromMap(row);
+        await _db.insert('orders', {...saved.toMap(), 'id': saved.id});
+      } catch (_) {
+        await _db.insert('orders', order.toMap());
+      }
+    } else {
+      await _db.insert('orders', order.toMap());
+    }
+    // kurangi stok
+    for (final l in lines) {
+      final p = productById(l.productId);
+      if (p != null) {
+        final np = p.copyWith(stock: (p.stock - l.qty).clamp(0, 9999));
+        await _db.update('products', p.id!, np.toMap());
+        if (cloud.ready) {
+          try {
+            await cloud.updateProduct(p.id!, {'stock': np.stock});
+          } catch (_) {}
+        }
+      }
+    }
+    await _db.clear('cart');
+    await _addNotif('Pesanan $code berhasil 🎉',
+        'Total €${order.total.toStringAsFixed(2)} • ${order.itemCount} item sedang diproses.');
+    await _loadLocal();
+    notifyListeners();
+    order = orders.firstWhere((o) => o.code == code, orElse: () => order);
+    return order;
+  }
+
+  Future<void> setOrderStatus(ShopOrder o, String status) async {
+    final upd = o.copyWith(status: status);
+    if (cloud.ready) {
+      try {
+        await cloud.updateOrder(o.id!, {'status': status});
+      } catch (_) {}
+    }
+    await _db.update('orders', o.id!, upd.toMap());
+    await _addNotif('Status pesanan ${o.code}', 'Pesanan kamu sekarang: $status');
+    await _loadLocal();
+    notifyListeners();
+  }
+
+  Future<void> deleteOrder(ShopOrder o) async {
+    if (cloud.ready) {
+      try {
+        await cloud.deleteOrder(o.id!);
+      } catch (_) {}
+    }
+    await _db.delete('orders', o.id!);
+    await _loadLocal();
+    notifyListeners();
+  }
+
+  // ======================= NOTIFICATIONS =======================
+  int get unreadCount => notifications.where((n) => !n.read).length;
+
+  Future<void> _addNotif(String title, String body) async {
+    await _db.insert(
+        'notifications',
+        AppNotification(
+                title: title,
+                body: body,
+                createdAt: DateTime.now().millisecondsSinceEpoch)
+            .toMap());
+  }
+
+  Future<void> markAllRead() async {
+    for (final n in notifications) {
+      if (!n.read) {
+        await _db.update('notifications', n.id!, {'is_read': 1});
+      }
+    }
+    await _loadLocal();
+    notifyListeners();
+  }
+
+  Future<void> deleteNotif(AppNotification n) async {
+    await _db.delete('notifications', n.id!);
+    await _loadLocal();
+    notifyListeners();
+  }
+
+  Future<void> clearNotifs() async {
+    await _db.clear('notifications');
+    await _loadLocal();
+    notifyListeners();
+  }
+
+  // ======================= PROFILE =======================
+  Future<void> saveProfile(
+      {required String name,
+      required String email,
+      required String phone,
+      required String address}) async {
+    userName = name;
+    userEmail = email;
+    userPhone = phone;
+    userAddress = address;
+    await prefs.setString('user_name', name);
+    await prefs.setString('user_email', email);
+    await prefs.setString('user_phone', phone);
+    await prefs.setString('user_address', address);
+    notifyListeners();
+  }
+
+  bool get onboarded => prefs.getBool('onboarded') ?? false;
+  Future<void> setOnboarded(bool v) async {
+    await prefs.setBool('onboarded', v);
+    notifyListeners();
+  }
+
+  /// Reset data lokal (keranjang, favorit, notifikasi) & muat ulang katalog.
+  Future<void> resetLocal() async {
+    await _db.clear('cart');
+    await _db.clear('favorites');
+    await _db.clear('notifications');
+    if (!cloud.ready) {
+      await _db.clear('products');
+      await _db.clear('orders');
+      for (final p in seedProducts()) {
+        await _db.insert('products', p.toMap());
+      }
+    }
+    await prefs.setBool('demo_seeded', false);
+    await _loadLocal();
+    if (cloud.ready) await syncFromCloud(silent: true);
+    await _seedDemoCartAndFavorites();
+    await prefs.setBool('demo_seeded', true);
+    await _loadLocal();
+    notifyListeners();
+  }
+}
+
+final app = AppState();

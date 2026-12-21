@@ -1,0 +1,289 @@
+import 'package:flutter/material.dart';
+
+import '../data/app_state.dart';
+import '../models.dart';
+import '../theme.dart';
+import '../widgets.dart';
+import 'main_shell.dart';
+import 'orders_screen.dart';
+
+class CheckoutScreen extends StatefulWidget {
+  const CheckoutScreen({super.key});
+  @override
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: app.userName);
+  late final _phone = TextEditingController(text: app.userPhone);
+  late final _address = TextEditingController(text: app.userAddress);
+  String _payment = 'Pagesë në dorëzim (COD)';
+  bool _busy = false;
+
+  static const _payments = [
+    ('Pagesë në dorëzim (COD)', Icons.payments_outlined),
+    ('Transfer Bank', Icons.account_balance_outlined),
+    ('E-Wallet', Icons.account_balance_wallet_outlined),
+  ];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _address.dispose();
+    super.dispose();
+  }
+
+  Future<void> _place() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final order = await app.checkout(
+      name: _name.text.trim(),
+      phone: _phone.text.trim(),
+      address: _address.text.trim(),
+      payment: _payment,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (order == null) {
+      toast(context, 'Keranjang kosong');
+      return;
+    }
+    Navigator.pushReplacement(context,
+        MaterialPageRoute(builder: (_) => OrderSuccessScreen(order: order)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(leading: const BackChevron(), title: const Text('Checkout')),
+      body: ListenableBuilder(
+        listenable: app,
+        builder: (context, _) => Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              const Text('Alamat Pengiriman',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _name,
+                decoration: const InputDecoration(
+                    labelText: 'Nama Penerima',
+                    prefixIcon: Icon(Icons.person_outline)),
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty ? 'Nama wajib diisi' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                    labelText: 'No. Telepon',
+                    prefixIcon: Icon(Icons.phone_outlined)),
+                validator: (v) => (v ?? '').replaceAll(RegExp(r'[^0-9]'), '').length < 8
+                    ? 'Nomor telepon tidak valid'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _address,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                    labelText: 'Alamat Lengkap',
+                    prefixIcon: Icon(Icons.location_on_outlined)),
+                validator: (v) => (v ?? '').trim().length < 8
+                    ? 'Alamat terlalu pendek'
+                    : null,
+              ),
+              const SizedBox(height: 22),
+              const Text('Metode Pembayaran',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              for (final p in _payments)
+                GestureDetector(
+                  onTap: () => setState(() => _payment = p.$1),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: _payment == p.$1
+                              ? AppColors.black
+                              : const Color(0xFFE6E6E6),
+                          width: _payment == p.$1 ? 1.5 : 1),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(p.$2),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(p.$1)),
+                        Icon(
+                            _payment == p.$1
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_off,
+                            color: _payment == p.$1
+                                ? AppColors.black
+                                : AppColors.muted),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 14),
+              const Text('Ringkasan Pesanan',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              for (final c in app.cart)
+                Builder(builder: (_) {
+                  final p = app.productById(c.productId);
+                  if (p == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                              width: 44,
+                              height: 40,
+                              color: AppColors.card,
+                              child: AppImage(p.cover, fit: BoxFit.cover)),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text('${p.name}\nEU ${c.size} • ${c.colorName} • x${c.qty}',
+                              style: const TextStyle(fontSize: 12.5, height: 1.35)),
+                        ),
+                        Text(euro(p.price * c.qty),
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  );
+                }),
+              const Divider(height: 24),
+              _row('Subtotal', euro(app.subtotal)),
+              _row('Shipping', app.shipping == 0 ? 'Free' : euro(app.shipping)),
+              const SizedBox(height: 6),
+              _row('Total', euro(app.total), bold: true),
+              const SizedBox(height: 24),
+              BlackButton(
+                label: 'Bayar ${euro(app.total)}',
+                icon: Icons.lock_outline,
+                busy: _busy,
+                onTap: app.cart.isEmpty ? null : _place,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(String a, String b, {bool bold = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          Text(a,
+              style: TextStyle(
+                  fontSize: bold ? 16 : 14,
+                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+                  color: bold ? AppColors.text : const Color(0xFF555555))),
+          const Spacer(),
+          Text(b,
+              style: TextStyle(
+                  fontSize: bold ? 18 : 14,
+                  fontWeight: bold ? FontWeight.w700 : FontWeight.w500)),
+        ]),
+      );
+}
+
+class OrderSuccessScreen extends StatelessWidget {
+  final ShopOrder order;
+  const OrderSuccessScreen({super.key, required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            children: [
+              const Spacer(),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.elasticOut,
+                builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: const BoxDecoration(
+                      color: AppColors.black, shape: BoxShape.circle),
+                  child: const Icon(Icons.check_rounded,
+                      color: Colors.white, size: 60),
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Text('Pesanan Berhasil!',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              Text(
+                  'Terima kasih, ${order.name}. Pesanan ${order.code} sedang diproses dan akan segera dikirim.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.sub, height: 1.5)),
+              const SizedBox(height: 22),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(16)),
+                child: Column(
+                  children: [
+                    _kv('Kode Pesanan', order.code),
+                    _kv('Jumlah Item', '${order.itemCount}'),
+                    _kv('Pembayaran', order.payment),
+                    _kv('Total', euro(order.total)),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              BlackButton(
+                label: 'Lihat Pesanan Saya',
+                onTap: () {
+                  Navigator.pushReplacement(context,
+                      MaterialPageRoute(builder: (_) => const OrdersScreen()));
+                },
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  shellTab.value = 0;
+                },
+                child: const Text('Kembali ke Beranda',
+                    style: TextStyle(color: AppColors.text)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(children: [
+          Text(k, style: const TextStyle(color: AppColors.sub)),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Text(v,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontWeight: FontWeight.w600))),
+        ]),
+      );
+}
