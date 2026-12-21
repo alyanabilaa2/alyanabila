@@ -93,6 +93,7 @@ void main() {
   binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Semua fitur Atlete Trend', timeout: const Timeout(Duration(minutes: 12)), (t) async {
+    final originalErrorBuilder = ErrorWidget.builder;
     entry.main();
     await settle(t, 500);
 
@@ -292,5 +293,6 @@ void main() {
     await tapIt(t, find.widgetWithText(BlackButton, 'Masuk'));
     await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
     await shot(t, 'login_again');
+    ErrorWidget.builder = originalErrorBuilder;
   });
 }
