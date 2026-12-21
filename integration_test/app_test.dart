@@ -234,6 +234,8 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
     await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Perubahan'));
+    await settle(t, 3000);
+    debugPrint('E2E> layar: ${find.byType(Text).evaluate().take(25).map((e) => (e.widget as Text).data).toList()}');
     await pumpUntil(t, find.text('Test Sneaker E2E Edited'), seconds: 30);
     await shot(t, 'updated');
     // DELETE

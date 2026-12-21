@@ -296,6 +296,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<String?> updateProduct(Product p) async {
+    debugPrint('UPDATE product ${p.id} ${p.name}');
     try {
       if (cloud.ready) await cloud.updateProduct(p.id!, p.toMap());
       await _db.update('products', p.id!, p.toMap());

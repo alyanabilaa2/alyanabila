@@ -555,6 +555,7 @@ Future<bool> confirmDialog(BuildContext context,
 }
 
 void toast(BuildContext context, String msg) {
+  debugPrint('TOAST: $msg');
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(

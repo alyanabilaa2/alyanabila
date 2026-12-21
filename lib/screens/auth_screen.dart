@@ -402,7 +402,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        CheckboxListTile(
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
           value: _agree,
           onChanged: (v) => setState(() => _agree = v ?? false),
           contentPadding: EdgeInsets.zero,
@@ -410,6 +412,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           activeColor: AppColors.black,
           title: const Text('Saya setuju dengan syarat & ketentuan Atlete Trend',
               style: TextStyle(fontSize: 13)),
+        ),
         ),
         const SizedBox(height: 8),
         BlackButton(label: 'Daftar', busy: _busy, onTap: _submit),
