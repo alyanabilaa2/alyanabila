@@ -76,6 +76,17 @@ Future<void> typeIn(WidgetTester t, Finder f, String text) async {
   await settle(t, 300);
   await t.enterText(f.first, text);
   await settle(t, 300);
+  // Pastikan teks benar-benar masuk ke controller.
+  final ed = find.descendant(of: f.first, matching: find.byType(EditableText));
+  if (ed.evaluate().isNotEmpty) {
+    final ctrl = t.widget<EditableText>(ed.first).controller;
+    if (ctrl.text != text) {
+      // ignore: avoid_print
+      print('E2E> isi ulang manual: ${ctrl.text} -> $text');
+      ctrl.text = text;
+      await settle(t, 300);
+    }
+  }
 }
 
 Future<void> back(WidgetTester t) async {

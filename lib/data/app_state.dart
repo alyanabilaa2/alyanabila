@@ -74,9 +74,12 @@ class AppState extends ChangeNotifier {
       await syncFromCloud(silent: true);
     }
 
-    if (!(prefs.getBool('demo_seeded') ?? false) && products.isNotEmpty) {
-      await _seedDemoCartAndFavorites();
-      await prefs.setBool('demo_seeded', true);
+    // Versi lama mengisi keranjang dengan barang contoh: kosongkan sekali.
+    if ((prefs.getBool('demo_seeded') ?? false) &&
+        !(prefs.getBool('demo_cleared') ?? false)) {
+      await _db.clear('cart');
+      await _db.clear('favorites');
+      await prefs.setBool('demo_cleared', true);
       await _loadLocal();
     }
 
@@ -133,7 +136,7 @@ class AppState extends ChangeNotifier {
       }
       await prefs.setBool('cloud_seeded', true);
       await _db.replaceAll('products', rows.map(_cleanRow).toList());
-      final orderRows = await cloud.fetchOrders();
+      final orderRows = await cloud.fetchOrders(ownerKey);
       await _db.replaceAll('orders', orderRows.map(_cleanRow).toList());
       await _loadLocal();
     } catch (e) {
@@ -148,6 +151,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic> _cleanRow(Map<String, dynamic> r) {
     final m = Map<String, dynamic>.from(r);
     m.remove('updated_at');
+    m.remove('owner');
     m.remove('inserted_at');
     return m;
   }
@@ -443,7 +447,8 @@ class AppState extends ChangeNotifier {
     );
     if (cloud.ready) {
       try {
-        final row = await cloud.insertOrder(order.toMap());
+        final row =
+            await cloud.insertOrder({...order.toMap(), 'owner': ownerKey});
         final saved = ShopOrder.fromMap(row);
         await _db.insert('orders', {...saved.toMap(), 'id': saved.id});
       } catch (_) {
@@ -568,6 +573,31 @@ class AppState extends ChangeNotifier {
   }
 
   // ======================= AKUN =======================
+  /// Pemilik pesanan: email akun, atau ID perangkat untuk tamu.
+  String get ownerKey {
+    final e = session?['email'];
+    if (session != null && !isGuest && e is String && e.isNotEmpty) {
+      return e.toLowerCase();
+    }
+    var id = prefs.getString('device_id');
+    if (id == null) {
+      id = 'tamu-${DateTime.now().microsecondsSinceEpoch}';
+      prefs.setString('device_id', id);
+    }
+    return id;
+  }
+
+  Future<void> _reloadOrders() async {
+    await _db.clear('orders');
+    if (cloud.ready) {
+      try {
+        final rows = await cloud.fetchOrders(ownerKey);
+        await _db.replaceAll('orders', rows.map(_cleanRow).toList());
+      } catch (_) {}
+    }
+    await _loadLocal();
+  }
+
   Future<void> _applySession(Map<String, dynamic> u) async {
     session = u;
     await prefs.setString('session', jsonEncode(u));
@@ -582,6 +612,7 @@ class AppState extends ChangeNotifier {
           : u['address'].toString(),
       syncCloud: false,
     );
+    await _reloadOrders();
   }
 
   /// Daftar akun baru. Mengembalikan pesan error, atau null bila berhasil.
@@ -624,6 +655,7 @@ class AppState extends ChangeNotifier {
   Future<void> loginAsGuest() async {
     session = {'guest': true, 'name': 'Tamu'};
     await prefs.setString('session', jsonEncode(session));
+    await _reloadOrders();
     notifyListeners();
   }
 
@@ -632,6 +664,9 @@ class AppState extends ChangeNotifier {
     if (token is String && cloud.ready) await cloud.logoutUser(token);
     session = null;
     await prefs.remove('session');
+    await _db.clear('cart');
+    await _db.clear('orders');
+    await _loadLocal();
     notifyListeners();
   }
 
@@ -653,11 +688,8 @@ class AppState extends ChangeNotifier {
         await _db.insert('products', p.toMap());
       }
     }
-    await prefs.setBool('demo_seeded', false);
     await _loadLocal();
     if (cloud.ready) await syncFromCloud(silent: true);
-    await _seedDemoCartAndFavorites();
-    await prefs.setBool('demo_seeded', true);
     await _loadLocal();
     notifyListeners();
   }

@@ -50,8 +50,12 @@ class CloudService {
   }
 
   // ---------------- ORDERS ----------------
-  Future<List<Map<String, dynamic>>> fetchOrders() async {
-    final res = await _c.from('orders').select().order('id', ascending: true);
+  Future<List<Map<String, dynamic>>> fetchOrders(String owner) async {
+    final res = await _c
+        .from('orders')
+        .select()
+        .eq('owner', owner)
+        .order('id', ascending: true);
     return res.map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
