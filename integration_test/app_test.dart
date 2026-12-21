@@ -293,6 +293,39 @@ void main() {
     await tapIt(t, find.widgetWithText(BlackButton, 'Masuk'));
     await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
     await shot(t, 'login_again');
+
+    // ---------- SISI PEMBELI (tamu): chat, checkout, batalkan ----------
+    await tab(t, 'Profil');
+    await tapIt(t, find.text('Keluar dari Akun'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Keluar'));
+    await pumpUntil(t, find.text('Lanjut sebagai Tamu'), seconds: 20);
+    await tapIt(t, find.text('Lanjut sebagai Tamu'));
+    await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
+    await tapIt(t, find.byTooltip('Chat Penjual'));
+    await pumpUntil(t, find.text('Tulis pesan...'));
+    await t.enterText(find.byType(TextField).last, 'Halo kak, stok Samba ukuran 42 ada?');
+    await settle(t);
+    await tapIt(t, find.byIcon(Icons.send_rounded));
+    await pumpUntil(t, find.text('Halo kak, stok Samba ukuran 42 ada?'),
+        seconds: 20);
+    await shot(t, 'buyer_chat');
+    await back(t);
+    await tapIt(t, find.text('Adidas Samba'));
+    await pumpUntil(t, find.text('Tambah ke Keranjang'));
+    await tapIt(t, find.text('Tambah ke Keranjang'));
+    await settle(t, 3500);
+    await back(t);
+    await tab(t, 'Keranjang');
+    await tapIt(t, find.text('Lanjut ke Pembayaran'));
+    await tapIt(t, find.textContaining('Bayar Rp'));
+    await pumpUntil(t, find.text('Pesanan Berhasil!'), seconds: 40);
+    await tapIt(t, find.text('Lihat Pesanan Saya'));
+    await pumpUntil(t, find.text('Pesanan Saya'));
+    await tapIt(t, find.textContaining('AT-'));
+    await tapIt(t, find.text('Batalkan Pesanan'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Batalkan'));
+    await pumpUntil(t, find.text('Dibatalkan'), seconds: 20);
+    await shot(t, 'buyer_cancelled');
     ErrorWidget.builder = originalErrorBuilder;
   });
 }
