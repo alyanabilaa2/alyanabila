@@ -130,7 +130,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         onPressed: () {
                           Clipboard.setData(ClipboardData(
                               text:
-                                  '${p.name} - ${euro(p.price)} di Atlete Trend 👟'));
+                                  '${p.name} - ${rupiah(p.price)} di Atlete Trend 👟'));
                           toast(context, 'Info produk disalin untuk dibagikan');
                         },
                         icon: const Icon(Icons.ios_share_rounded, size: 24),
@@ -293,7 +293,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(euro(p.price),
+                                Text(rupiah(p.price),
                                     style: const TextStyle(
                                         fontSize: 24,
                                         fontWeight: FontWeight.w700)),
@@ -301,14 +301,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   const SizedBox(width: 8),
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 3),
-                                    child: Text(euro(p.oldPrice!),
+                                    child: Text(rupiah(p.oldPrice!),
                                         style: const TextStyle(
                                             color: AppColors.muted,
                                             decoration:
                                                 TextDecoration.lineThrough)),
                                   ),
                                 ],
-                                const Spacer(),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
                                 ...List.generate(5, (i) {
                                   final full = p.rating >= i + 1;
                                   final half = !full && p.rating > i;

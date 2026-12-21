@@ -166,7 +166,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                         fontWeight: FontWeight.w600,
                                         fontSize: 14)),
                                 subtitle: Text(
-                                    '${p.brand} • ${p.category}\n${euro(p.price)} • Stok ${p.stock}',
+                                    '${p.brand} • ${p.category}\n${rupiah(p.price)} • Stok ${p.stock}',
                                     style: const TextStyle(
                                         fontSize: 12, height: 1.4)),
                                 isThreeLine: true,

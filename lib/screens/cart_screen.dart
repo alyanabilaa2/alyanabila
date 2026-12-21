@@ -128,15 +128,15 @@ class CartScreen extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 17, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 14),
-                          _sumRow('Subtotal', euro(app.subtotal)),
+                          _sumRow('Subtotal', rupiah(app.subtotal)),
                           const SizedBox(height: 10),
                           _sumRow('Shipping',
-                              app.shipping == 0 ? 'Free' : euro(app.shipping)),
+                              app.shipping == 0 ? 'Free' : rupiah(app.shipping)),
                           if (app.shipping > 0)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
                               child: Text(
-                                  'Gratis ongkir untuk belanja ≥ €100 (kurang ${euro(100 - app.subtotal)})',
+                                  'Gratis ongkir untuk belanja ≥ Rp1.000.000 (kurang ${rupiah(1000000 - app.subtotal)})',
                                   style: const TextStyle(
                                       fontSize: 11.5, color: AppColors.sub)),
                             ),
@@ -150,7 +150,7 @@ class CartScreen extends StatelessWidget {
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600)),
                               const Spacer(),
-                              Text(euro(app.total),
+                              Text(rupiah(app.total),
                                   style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700)),
@@ -265,7 +265,7 @@ class _CartTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(euro(product.price * item.qty),
+                    Text(rupiah(product.price * item.qty),
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15)),
                     const Spacer(),

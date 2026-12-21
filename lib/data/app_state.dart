@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models.dart';
+import '../theme.dart';
 import 'cloud.dart';
 import 'seed.dart';
 import 'store.dart';
@@ -340,7 +341,7 @@ class AppState extends ChangeNotifier {
     return s;
   }
 
-  double get shipping => (subtotal >= 100 || cart.isEmpty) ? 0 : 5;
+  double get shipping => (subtotal >= 1000000 || cart.isEmpty) ? 0 : 25000;
   double get total => subtotal + shipping;
 
   Future<void> addToCart(Product p, int size, int color, String colorName, int qty) async {
@@ -452,7 +453,7 @@ class AppState extends ChangeNotifier {
     }
     await _db.clear('cart');
     await _addNotif('Pesanan $code berhasil 🎉',
-        'Total €${order.total.toStringAsFixed(2)} • ${order.itemCount} item sedang diproses.');
+        'Total ${rupiah(order.total)} • ${order.itemCount} item sedang diproses.');
     await _loadLocal();
     notifyListeners();
     order = orders.firstWhere((o) => o.code == code, orElse: () => order);

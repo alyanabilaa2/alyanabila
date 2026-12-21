@@ -6,7 +6,7 @@ class AppColors {
   static const text = Color(0xFF111111);
   static const sub = Color(0xFF7A7A7A);
   static const muted = Color(0xFFA0A0A0);
-  static const card = Color(0xFFF3F3F3);
+  static const card = Color(0xFFF1F0EE);
   static const cardBorder = Color(0xFFEDEDED);
   static const bg = Color(0xFFFFFFFF);
   static const field = Color(0xFFF2F2F2);
@@ -102,17 +102,17 @@ ThemeData buildTheme() {
   );
 }
 
-String euro(double v) {
-  final fixed = v.toStringAsFixed(2);
-  final parts = fixed.split('.');
-  final intPart = parts[0];
+/// Format harga Rupiah, cth: Rp1.729.000
+String rupiah(double v) {
+  final neg = v < 0;
+  final digits = v.abs().round().toString();
   final buf = StringBuffer();
-  for (int i = 0; i < intPart.length; i++) {
-    final left = intPart.length - i;
-    buf.write(intPart[i]);
-    if (left > 1 && left % 3 == 1 && intPart[i] != '-') buf.write(',');
+  for (int i = 0; i < digits.length; i++) {
+    final left = digits.length - i;
+    buf.write(digits[i]);
+    if (left > 1 && left % 3 == 1) buf.write('.');
   }
-  return '€$buf.${parts[1]}';
+  return '${neg ? '-' : ''}Rp$buf';
 }
 
 String fmtDate(int ms) {

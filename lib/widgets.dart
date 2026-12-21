@@ -317,7 +317,10 @@ class ProductCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: AppImage(product.cover, fit: BoxFit.cover),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 18, 4, 4),
+                        child: AppImage(product.cover, fit: BoxFit.contain),
+                      ),
                     ),
                     if (product.onSale)
                       Positioned(
@@ -367,13 +370,13 @@ class ProductCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      Text(euro(product.price),
+                      Text(rupiah(product.price),
                           style: const TextStyle(
                               fontSize: 15.5, fontWeight: FontWeight.w700)),
                       if (product.onSale) ...[
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(euro(product.oldPrice!),
+                          child: Text(rupiah(product.oldPrice!),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontSize: 11.5,

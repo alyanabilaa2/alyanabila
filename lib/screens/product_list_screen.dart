@@ -7,6 +7,8 @@ import '../widgets.dart';
 import 'product_detail_screen.dart';
 import 'product_form_screen.dart';
 
+const double kMaxPrice = 5000000;
+
 class ProductListScreen extends StatefulWidget {
   final String title;
   final String? brand;
@@ -34,7 +36,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   late String? _category = widget.category;
   late bool _sale = widget.saleOnly;
   SortMode _sort = SortMode.newest;
-  RangeValues _price = const RangeValues(0, 300);
+  RangeValues _price = const RangeValues(0, kMaxPrice);
 
   @override
   void initState() {
@@ -129,15 +131,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             style: TextStyle(fontWeight: FontWeight.w600)),
                         const Spacer(),
                         Text(
-                            '${euro(price.start)} - ${euro(price.end)}',
+                            '${rupiah(price.start)} - ${rupiah(price.end)}',
                             style: const TextStyle(color: AppColors.sub)),
                       ],
                     ),
                     RangeSlider(
                       values: price,
                       min: 0,
-                      max: 300,
-                      divisions: 30,
+                      max: kMaxPrice,
+                      divisions: 50,
                       activeColor: AppColors.black,
                       inactiveColor: const Color(0xFFE0E0E0),
                       onChanged: (v) => setS(() => price = v),
@@ -165,7 +167,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               category = null;
                               sale = false;
                               sort = SortMode.newest;
-                              price = const RangeValues(0, 300);
+                              price = const RangeValues(0, kMaxPrice);
                             }),
                             child: const Text('Reset'),
                           ),
@@ -233,7 +235,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             saleOnly: _sale,
             sort: _sort,
             minPrice: _price.start > 0 ? _price.start : null,
-            maxPrice: _price.end < 300 ? _price.end : null,
+            maxPrice: _price.end < kMaxPrice ? _price.end : null,
           );
           final activeFilters = [
             if (_brand != null) _brand!,

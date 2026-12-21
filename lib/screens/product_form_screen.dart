@@ -51,8 +51,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   bool get _isEdit => widget.product != null;
 
-  static String _num(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+  static String _num(double v) => v.round().toString();
+
+  /// "1.729.000" / "1729000" -> 1729000
+  static double? _parse(String v) {
+    final clean = v.replaceAll(RegExp(r'[^0-9]'), '');
+    if (clean.isEmpty) return null;
+    return double.tryParse(clean);
+  }
 
   @override
   void dispose() {
@@ -256,9 +262,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
     setState(() => _saving = true);
-    final price = double.parse(_price.text.replaceAll(',', '.'));
-    final oldRaw = _oldPrice.text.trim().replaceAll(',', '.');
-    final oldPrice = oldRaw.isEmpty ? null : double.tryParse(oldRaw);
+    final price = _parse(_price.text)!;
+    final oldPrice = _parse(_oldPrice.text);
     final sizes = _sizes.toList()..sort();
     final base = Product(
       id: widget.product?.id,
@@ -466,12 +471,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   child: TextFormField(
                     controller: _price,
                     keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: _dec('Harga', prefix: '€ '),
+                        TextInputType.number,
+                    decoration: _dec('Harga', prefix: 'Rp '),
                     validator: (v) {
-                      final d =
-                          double.tryParse((v ?? '').replaceAll(',', '.'));
-                      if (d == null || d <= 0) return 'Harga tidak valid';
+                      final d = _parse(v ?? '');
+                      if (d == null || d < 1000) return 'Harga tidak valid';
                       return null;
                     },
                   ),
@@ -481,12 +485,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   child: TextFormField(
                     controller: _oldPrice,
                     keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: _dec('Harga Coret', prefix: '€ ', hint: 'opsional'),
+                        TextInputType.number,
+                    decoration: _dec('Harga Coret', prefix: 'Rp ', hint: 'opsional'),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
-                      final d = double.tryParse(v.replaceAll(',', '.'));
-                      final p = double.tryParse(_price.text.replaceAll(',', '.'));
+                      final d = _parse(v);
+                      final p = _parse(_price.text);
                       if (d == null) return 'Tidak valid';
                       if (p != null && d <= p) return 'Harus > harga';
                       return null;
