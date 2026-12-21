@@ -33,6 +33,19 @@ Future<void> shot(WidgetTester t, String name) async {
   print('E2E> OK langkah $_shot: $name');
 }
 
+Future<void> scrollTo(WidgetTester t, Finder f) async {
+  for (int i = 0; i < 10 && f.evaluate().isEmpty; i++) {
+    await settle(t, 400);
+    if (f.evaluate().isNotEmpty) break;
+    final scrollables = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    if (scrollables.evaluate().isEmpty) break;
+    await t.drag(scrollables.last, const Offset(0, -250), warnIfMissed: false);
+    await settle(t, 300);
+  }
+  await pumpUntil(t, f);
+}
+
 Future<void> tapIt(WidgetTester t, Finder f) async {
   // Coba cari; kalau belum terlihat, scroll halaman ke bawah sedikit demi sedikit.
   for (int i = 0; i < 8 && f.evaluate().isEmpty; i++) {
@@ -127,7 +140,7 @@ void main() {
     await pumpUntil(t, find.textContaining('AT-'));
     await shot(t, 'orders');
     await tapIt(t, find.textContaining('AT-'));
-    await pumpUntil(t, find.text('Ubah Status'));
+    await scrollTo(t, find.text('Ubah Status'));
     await shot(t, 'order_detail');
     await tapIt(t, find.text('Dikirim').last);
     await settle(t, 2000);
