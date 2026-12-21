@@ -52,7 +52,7 @@ class AppState extends ChangeNotifier {
       }
       await prefs.setBool('seeded', true);
       await _addNotif('Selamat datang di Atlete Trend 👟',
-          'Brand original, tren terbaru. Temukan pasangan sneakers favoritmu.');
+          'Merek original, tren terbaru. Temukan pasangan sneakers favoritmu.');
     }
 
     await _loadLocal();

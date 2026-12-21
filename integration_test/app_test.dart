@@ -30,8 +30,7 @@ Future<void> shot(WidgetTester t, String name) async {
   await settle(t, 600);
   _shot++;
   // ignore: avoid_print
-  print('E2E> screenshot $name');
-  await binding.takeScreenshot('${_shot.toString().padLeft(2, '0')}_$name');
+  print('E2E> OK langkah $_shot: $name');
 }
 
 Future<void> tapIt(WidgetTester t, Finder f) async {
@@ -55,7 +54,6 @@ void main() {
 
   testWidgets('Semua fitur Atlete Trend', timeout: const Timeout(Duration(minutes: 12)), (t) async {
     entry.main();
-    await binding.convertFlutterSurfaceToImage();
     await settle(t, 500);
 
     // ---------- ONBOARDING ----------
@@ -138,7 +136,7 @@ void main() {
     await tab(t, 'Belanja');
     await pumpUntil(t, find.text('Kategori'));
     await shot(t, 'categories');
-    await tapIt(t, find.text('Running'));
+    await tapIt(t, find.text('Lari'));
     await pumpUntil(t, find.textContaining('produk'));
     await shot(t, 'category_running');
     await tapIt(t, find.byIcon(Icons.tune_rounded));
@@ -163,7 +161,7 @@ void main() {
     await tapIt(t, find.byKey(const Key('sample-3')));
     await t.enterText(
         find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
-    await t.enterText(find.widgetWithText(TextFormField, 'Brand'), 'Puma');
+    await t.enterText(find.widgetWithText(TextFormField, 'Merek'), 'Puma');
     await t.enterText(find.widgetWithText(TextFormField, 'Harga'), '1250000');
     await t.enterText(find.widgetWithText(TextFormField, 'Deskripsi'),
         'Produk uji otomatis untuk memastikan CRUD berjalan.');
@@ -180,8 +178,8 @@ void main() {
     await tapIt(t, find.descendant(
         of: find.ancestor(
             of: find.text('Test Sneaker E2E'), matching: find.byType(ListTile)),
-        matching: find.byTooltip('Edit')));
-    await pumpUntil(t, find.text('Edit Produk'));
+        matching: find.byTooltip('Ubah')));
+    await pumpUntil(t, find.text('Ubah Produk'));
     await t.enterText(find.widgetWithText(TextFormField, 'Nama Produk'),
         'Test Sneaker E2E Edited');
     FocusManager.instance.primaryFocus?.unfocus();

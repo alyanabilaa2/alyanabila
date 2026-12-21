@@ -313,7 +313,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
-        title: Text(_isEdit ? 'Edit Produk' : 'Tambah Produk'),
+        title: Text(_isEdit ? 'Ubah Produk' : 'Tambah Produk'),
       ),
       body: Form(
         key: _form,
@@ -370,7 +370,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                                   decoration: BoxDecoration(
                                       color: AppColors.black,
                                       borderRadius: BorderRadius.circular(6)),
-                                  child: const Text('Cover',
+                                  child: const Text('Sampul',
                                       style: TextStyle(
                                           color: Colors.white, fontSize: 9.5)),
                                 ),
@@ -426,7 +426,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Ketuk foto untuk menjadikannya cover.',
+            const Text('Ketuk foto untuk menjadikannya sampul.',
                 style: TextStyle(fontSize: 11, color: AppColors.muted)),
 
             _label('Informasi Produk'),
@@ -450,9 +450,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   focusNode: focus,
                   textCapitalization: TextCapitalization.words,
                   onChanged: (v) => _brand.text = v,
-                  decoration: _dec('Brand', hint: 'Nike, Adidas, New Balance...'),
+                  decoration: _dec('Merek', hint: 'Nike, Adidas, New Balance...'),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Brand wajib diisi'
+                      ? 'Merek wajib diisi'
                       : null,
                 );
               },
@@ -599,7 +599,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Tampilkan di Sedang Tren',
                   style: TextStyle(fontWeight: FontWeight.w500)),
-              subtitle: const Text('Produk muncul di halaman Home'),
+              subtitle: const Text('Produk muncul di halaman Beranda'),
               value: _trending,
               onChanged: (v) => setState(() => _trending = v),
             ),

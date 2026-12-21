@@ -7,7 +7,7 @@ List<Product> seedProducts() {
     Product(
       name: 'Nike Air Force 1 \'07',
       brand: 'Nike',
-      category: 'Lifestyle',
+      category: 'Gaya Hidup',
       price: 1729000,
       oldPrice: null,
       description: 'Sneakers klasik sepanjang masa. Nike Air Force 1 \'07 memadukan gaya ikonik dengan kenyamanan sehari-hari. Cocok untuk segala suasana.',
@@ -24,7 +24,7 @@ List<Product> seedProducts() {
     Product(
       name: 'New Balance 530',
       brand: 'New Balance',
-      category: 'Running',
+      category: 'Lari',
       price: 1599000,
       oldPrice: null,
       description: 'Siluet lari bergaya retro dengan bantalan ABZORB dan mesh yang adem. Favorit harian yang cocok dipadukan dengan outfit apa pun.',
@@ -58,7 +58,7 @@ List<Product> seedProducts() {
     Product(
       name: 'Nike Dunk Low',
       brand: 'Nike',
-      category: 'Lifestyle',
+      category: 'Gaya Hidup',
       price: 1729000,
       oldPrice: null,
       description: 'Lahir di lapangan basket, dicintai di jalanan. Aksen merah muda lembut di atas dasar putih memberi sentuhan segar.',
@@ -75,7 +75,7 @@ List<Product> seedProducts() {
     Product(
       name: 'New Balance 2002R',
       brand: 'New Balance',
-      category: 'Running',
+      category: 'Lari',
       price: 2299000,
       oldPrice: null,
       description: 'Upper suede premium dan mesh di atas sol N-ERGY. Warisan sepatu lari era 2000-an yang dibuat untuk hari ini.',
@@ -109,7 +109,7 @@ List<Product> seedProducts() {
     Product(
       name: 'Nike Air Max 270',
       brand: 'Nike',
-      category: 'Running',
+      category: 'Lari',
       price: 2199000,
       oldPrice: 2499000,
       description: 'Air besar, tampilan berani. Unit Max Air tertinggi di bagian tumit memberi kenyamanan maksimal seharian.',
@@ -143,7 +143,7 @@ List<Product> seedProducts() {
     Product(
       name: 'Air Jordan 1 High',
       brand: 'Nike',
-      category: 'Lifestyle',
+      category: 'Gaya Hidup',
       price: 2849000,
       oldPrice: null,
       description: 'Sepatu yang memulai segalanya. Kulit hitam-putih dalam siluet high-top yang legendaris.',
@@ -160,7 +160,7 @@ List<Product> seedProducts() {
     Product(
       name: 'New Balance 1906R',
       brand: 'New Balance',
-      category: 'Lifestyle',
+      category: 'Gaya Hidup',
       price: 2399000,
       oldPrice: null,
       description: 'Gaya tech-runner dengan warna krem hangat, dilengkapi bantalan ABZORB dan N-ERGY untuk nyaman seharian.',
@@ -177,7 +177,7 @@ List<Product> seedProducts() {
     Product(
       name: 'New Balance 740',
       brand: 'New Balance',
-      category: 'Running',
+      category: 'Lari',
       price: 1899000,
       oldPrice: null,
       description: 'Lapisan perak metalik dan konstruksi runner yang ringan. Nuansa Y2K yang kekinian.',
@@ -211,7 +211,7 @@ List<Product> seedProducts() {
     Product(
       name: 'ASICS Gel-NYC',
       brand: 'ASICS',
-      category: 'Chunky',
+      category: 'Sol Tebal',
       price: 2199000,
       oldPrice: null,
       description: 'Upper berlapis multi-material di atas bantalan GEL. Tampilan berani dengan kenyamanan serius.',
@@ -262,7 +262,7 @@ List<Product> seedProducts() {
     Product(
       name: 'Air Jordan 1 Low',
       brand: 'Nike',
-      category: 'Lifestyle',
+      category: 'Gaya Hidup',
       price: 1599000,
       oldPrice: 2069000,
       description: 'Kombinasi warna merah, putih, dan hitam ala Chicago pada AJ1 low-top. Penawaran terbaik musim ini.',

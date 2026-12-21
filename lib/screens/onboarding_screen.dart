@@ -19,7 +19,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OBPage(
       image: 'hero',
       title: 'Lebih dari\nSekadar Sneakers.\nGaya Hidup.',
-      body: 'Brand original. Tren terbaru.\nPasangan favoritmu berikutnya.',
+      body: 'Merek original. Tren terbaru.\nPasangan favoritmu berikutnya.',
       align: Alignment(0, -0.35),
     ),
     _OBPage(

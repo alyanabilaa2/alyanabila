@@ -15,7 +15,7 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -38,16 +38,15 @@ jobs:
       - name: Run E2E on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 30
           arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
+          target: default
+                    disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             mkdir -p screenshots
             adb logcat -c || true
-            timeout 1100 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart --no-pub || (adb logcat -d > screenshots/logcat.txt; adb logcat -d | grep -iE 'E2E>|FATAL|AndroidRuntime|flutter|ANR|lowmemory|Killing' | tail -150; exit 1)
+            timeout 900 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart --no-pub || (adb logcat -d > screenshots/logcat.txt; adb logcat -d | grep -iE 'E2E>|FATAL|AndroidRuntime|flutter|ANR|lowmemory|Killing' | tail -150; exit 1)
       - name: Publish screenshots to branch e2e-results
         if: always()
         run: |

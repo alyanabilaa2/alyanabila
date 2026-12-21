@@ -162,7 +162,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               child: Row(children: [
                                 Icon(Icons.edit_outlined, size: 20),
                                 SizedBox(width: 10),
-                                Text('Edit Produk')
+                                Text('Ubah Produk')
                               ])),
                           PopupMenuItem(
                               value: 'delete',

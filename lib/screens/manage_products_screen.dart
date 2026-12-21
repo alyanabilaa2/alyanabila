@@ -64,7 +64,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                   children: [
                     _Stat('${app.products.length}', 'Produk'),
                     const SizedBox(width: 10),
-                    _Stat('${app.brands.length}', 'Brand'),
+                    _Stat('${app.brands.length}', 'Merek'),
                     const SizedBox(width: 10),
                     _Stat('$totalStock', 'Total Stok'),
                   ],
@@ -174,7 +174,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     IconButton(
-                                      tooltip: 'Edit',
+                                      tooltip: 'Ubah',
                                       icon: const Icon(Icons.edit_outlined,
                                           size: 20),
                                       onPressed: () => Navigator.push(

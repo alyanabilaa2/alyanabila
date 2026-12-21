@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Edit Profil',
+                const Text('Ubah Profil',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 14),
@@ -211,7 +211,7 @@ class ProfileScreen extends StatelessWidget {
                               Text(
                                   app.online
                                       ? 'Supabase terhubung'
-                                      : 'Mode offline (SQLite)',
+                                      : 'Mode lokal (SQLite)',
                                   style: TextStyle(
                                       fontSize: 11,
                                       color: app.online
@@ -286,15 +286,15 @@ class ProfileScreen extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const OnboardingScreen()));
               }),
-              tile(Icons.restart_alt, 'Reset Data Lokal', () async {
+              tile(Icons.restart_alt, 'Atur Ulang Data Lokal', () async {
                 final ok = await confirmDialog(context,
-                    title: 'Reset data lokal?',
+                    title: 'Atur ulang data lokal?',
                     message:
                         'Keranjang, favorit, dan notifikasi akan dikembalikan ke data awal.',
-                    ok: 'Reset');
+                    ok: 'Atur Ulang');
                 if (!ok) return;
                 await app.resetLocal();
-                if (context.mounted) toast(context, 'Data lokal direset');
+                if (context.mounted) toast(context, 'Data lokal diatur ulang');
               }, color: AppColors.danger),
               const SizedBox(height: 20),
               const Center(

@@ -107,7 +107,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         chip(_sortLabel(m), sort == m, () => sort = m),
                     ]),
                     const SizedBox(height: 10),
-                    const Text('Brand',
+                    const Text('Merek',
                         style: TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     Wrap(children: [
@@ -169,7 +169,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               sort = SortMode.newest;
                               price = const RangeValues(0, kMaxPrice);
                             }),
-                            child: const Text('Reset'),
+                            child: const Text('Atur Ulang'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -253,7 +253,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   onChanged: (_) => setState(() {}),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Cari sneakers, brand...',
+                    hintText: 'Cari sneakers, merek...',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _search.text.isEmpty
                         ? null

@@ -2,10 +2,10 @@ import 'dart:convert';
 
 /// Kategori yang tersedia untuk produk.
 const List<String> kCategories = [
-  'Lifestyle',
-  'Running',
+  'Gaya Hidup',
+  'Lari',
   'Klasik',
-  'Chunky',
+  'Sol Tebal',
   'Sandal & Slide',
   'Anak',
 ];
@@ -164,7 +164,7 @@ class Product {
       id: m['id'] as int?,
       name: (m['name'] ?? '').toString(),
       brand: (m['brand'] ?? '').toString(),
-      category: (m['category'] ?? 'Lifestyle').toString(),
+      category: (m['category'] ?? 'Gaya Hidup').toString(),
       price: _dbl(m['price']) ?? 0,
       oldPrice: _dbl(m['old_price']),
       description: (m['description'] ?? '').toString(),

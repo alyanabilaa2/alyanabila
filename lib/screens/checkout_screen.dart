@@ -24,7 +24,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   static const _payments = [
     ('Bayar di Tempat (COD)', Icons.payments_outlined),
     ('Transfer Bank', Icons.account_balance_outlined),
-    ('E-Wallet', Icons.account_balance_wallet_outlined),
+    ('Dompet Digital', Icons.account_balance_wallet_outlined),
   ];
 
   @override

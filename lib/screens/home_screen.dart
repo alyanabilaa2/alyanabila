@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onRefresh: () async {
                 final err = await app.syncFromCloud();
                 if (err != null && context.mounted) {
-                  toast(context, 'Sinkronisasi gagal (mode offline)');
+                  toast(context, 'Sinkronisasi gagal, memakai data lokal');
                 }
               },
               child: CustomScrollView(
@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Icon(Icons.search, size: 20, color: AppColors.sub),
                     SizedBox(width: 8),
-                    Text('Cari sneakers, brand...',
+                    Text('Cari sneakers, merek...',
                         style: TextStyle(color: AppColors.muted, fontSize: 13)),
                   ],
                 ),

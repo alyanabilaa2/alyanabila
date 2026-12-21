@@ -22,10 +22,10 @@ class CategoriesScreen extends StatelessWidget {
 
   static const _cats = [
     _Cat('Semua Sneakers', '', 'jordan_high'),
-    _Cat('Lifestyle', 'Gaya Sehari-hari', 'lifestyle_beige', category: 'Lifestyle'),
-    _Cat('Running', 'Performa Lari', 'nb_silver', category: 'Running'),
+    _Cat('Gaya Hidup', 'Gaya Sehari-hari', 'lifestyle_beige', category: 'Gaya Hidup'),
+    _Cat('Lari', 'Performa Maksimal', 'nb_silver', category: 'Lari'),
     _Cat('Klasik', 'Model Abadi', 'superstar', category: 'Klasik'),
-    _Cat('Chunky', 'Tampil Berani', 'chunky', category: 'Chunky'),
+    _Cat('Sol Tebal', 'Tampil Berani', 'chunky', category: 'Sol Tebal'),
     _Cat('Sandal & Slide', 'Nyaman Dipakai', 'slides',
         category: 'Sandal & Slide'),
     _Cat('Anak', 'Tren Si Kecil', 'kids_white', category: 'Anak'),
