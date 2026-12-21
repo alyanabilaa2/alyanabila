@@ -219,21 +219,25 @@ class _OBPage extends StatelessWidget {
             ),
           ),
         ),
-        Positioned.fill(
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 150,
+          left: -20,
+          right: -20,
           child: Image.asset('assets/images/$image.jpg',
-              fit: BoxFit.cover, alignment: align),
+              fit: BoxFit.fitWidth, alignment: align, cacheWidth: 1100),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: [0, 0.22, 0.45, 0.62, 1],
+              stops: [0, 0.2, 0.3, 0.55, 0.68, 1],
               colors: [
-                Color(0xEED9D3CB),
+                Color(0xFFD9D3CB),
+                Color(0xFFD9D3CB),
                 Color(0x00D9D3CB),
                 Color(0x00000000),
-                Color(0xCC1A1715),
+                Color(0xEE1A1715),
                 Color(0xFF0E0D0C),
               ],
             ),
