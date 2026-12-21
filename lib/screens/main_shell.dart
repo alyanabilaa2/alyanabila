@@ -85,11 +85,11 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      (Icons.home_outlined, Icons.home_rounded, 'Home'),
-      (Icons.shopping_bag_outlined, Icons.shopping_bag, 'Shop'),
-      (Icons.favorite_border, Icons.favorite, 'Favorites'),
-      (Icons.shopping_cart_outlined, Icons.shopping_cart, 'Cart'),
-      (Icons.person_outline, Icons.person, 'Profile'),
+      (Icons.home_outlined, Icons.home_rounded, 'Beranda'),
+      (Icons.shopping_bag_outlined, Icons.shopping_bag, 'Belanja'),
+      (Icons.favorite_border, Icons.favorite, 'Favorit'),
+      (Icons.shopping_cart_outlined, Icons.shopping_cart, 'Keranjang'),
+      (Icons.person_outline, Icons.person, 'Profil'),
     ];
     return Container(
       decoration: const BoxDecoration(

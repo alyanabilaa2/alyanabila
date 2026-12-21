@@ -17,7 +17,7 @@ class FavoritesScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
-            title: Text('Favorites (${favs.length})'),
+            title: Text('Favorit (${favs.length})'),
           ),
           body: favs.isEmpty
               ? EmptyState(

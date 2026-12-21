@@ -28,10 +28,10 @@ class AppState extends ChangeNotifier {
   List<ShopOrder> orders = [];
   List<AppNotification> notifications = [];
 
-  String userName = 'Atlete Member';
-  String userEmail = 'member@atletetrend.al';
-  String userPhone = '+355 68 123 4567';
-  String userAddress = 'Rr. Myslym Shyri, Tiranë';
+  String userName = 'Pelanggan Atlete';
+  String userEmail = 'pelanggan@atletetrend.id';
+  String userPhone = '0812-3456-7890';
+  String userAddress = 'Jl. Senopati No. 12, Kebayoran Baru, Jakarta Selatan';
 
   Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
@@ -52,7 +52,7 @@ class AppState extends ChangeNotifier {
       }
       await prefs.setBool('seeded', true);
       await _addNotif('Selamat datang di Atlete Trend 👟',
-          'Original brands. New trends. Temukan pasangan sneakers favoritmu.');
+          'Brand original, tren terbaru. Temukan pasangan sneakers favoritmu.');
     }
 
     await _loadLocal();
@@ -161,9 +161,9 @@ class AppState extends ChangeNotifier {
       }
     }
     final demoCart = [
-      ['Nike Air Force 1 \'07', 42, 'Light Bone'],
-      ['New Balance 530', 40, 'Grey'],
-      ['Adidas Campus 00s', 41, 'Black'],
+      ['Nike Air Force 1 \'07', 42, 'Krem Tulang'],
+      ['New Balance 530', 40, 'Abu-abu'],
+      ['Adidas Campus 00s', 41, 'Hitam'],
     ];
     for (final d in demoCart) {
       final p = byName(d[0] as String);

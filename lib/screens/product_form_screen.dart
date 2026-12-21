@@ -597,7 +597,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tampilkan di Trending Now',
+              title: const Text('Tampilkan di Sedang Tren',
                   style: TextStyle(fontWeight: FontWeight.w500)),
               subtitle: const Text('Produk muncul di halaman Home'),
               value: _trending,

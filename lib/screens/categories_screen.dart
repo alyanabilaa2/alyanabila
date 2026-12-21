@@ -21,15 +21,15 @@ class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
   static const _cats = [
-    _Cat('All Sneakers', '', 'jordan_high'),
-    _Cat('Lifestyle', 'Everyday Style', 'lifestyle_beige', category: 'Lifestyle'),
-    _Cat('Running', 'Performance', 'nb_silver', category: 'Running'),
-    _Cat('Classic', 'Timeless Models', 'superstar', category: 'Classic'),
-    _Cat('Chunky', 'Bold Looks', 'chunky', category: 'Chunky'),
-    _Cat('Slides & Sandals', 'Comfort First', 'slides',
-        category: 'Slides & Sandals'),
-    _Cat('Kids', 'Little Trends', 'kids_white', category: 'Kids'),
-    _Cat('Sale', 'Best Deals', 'jordan_low', sale: true),
+    _Cat('Semua Sneakers', '', 'jordan_high'),
+    _Cat('Lifestyle', 'Gaya Sehari-hari', 'lifestyle_beige', category: 'Lifestyle'),
+    _Cat('Running', 'Performa Lari', 'nb_silver', category: 'Running'),
+    _Cat('Klasik', 'Model Abadi', 'superstar', category: 'Klasik'),
+    _Cat('Chunky', 'Tampil Berani', 'chunky', category: 'Chunky'),
+    _Cat('Sandal & Slide', 'Nyaman Dipakai', 'slides',
+        category: 'Sandal & Slide'),
+    _Cat('Anak', 'Tren Si Kecil', 'kids_white', category: 'Anak'),
+    _Cat('Diskon', 'Harga Terbaik', 'jordan_low', sale: true),
   ];
 
   @override
@@ -37,7 +37,7 @@ class CategoriesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
-        title: const Text('Categories'),
+        title: const Text('Kategori'),
         actions: [
           IconButton(
             tooltip: 'Tambah Produk',
@@ -51,7 +51,7 @@ class CategoriesScreen extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                     builder: (_) => const ProductListScreen(
-                        title: 'Search', autofocusSearch: true))),
+                        title: 'Cari Produk', autofocusSearch: true))),
           ),
         ],
       ),
@@ -73,7 +73,7 @@ class CategoriesScreen extends StatelessWidget {
               final count = cat.sale
                   ? app.countCategory(null, sale: true)
                   : app.countCategory(cat.category);
-              final sub = cat.subtitle.isEmpty ? '$count Models' : cat.subtitle;
+              final sub = cat.subtitle.isEmpty ? '$count Model' : cat.subtitle;
               return GestureDetector(
                 onTap: () => Navigator.push(
                   context,

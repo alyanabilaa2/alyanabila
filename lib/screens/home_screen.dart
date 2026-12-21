@@ -50,13 +50,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
                       child: SectionTitle(
-                        _brand == null ? 'Trending Now' : '$_brand Collection',
-                        action: 'See All',
+                        _brand == null ? 'Sedang Tren' : 'Koleksi $_brand',
+                        action: 'Lihat Semua',
                         onAction: () => Navigator.push(
                             context,
                             MaterialPageRoute(
                                 builder: (_) => ProductListScreen(
-                                    title: _brand ?? 'All Sneakers',
+                                    title: _brand ?? 'Semua Sneakers',
                                     brand: _brand))),
                       ),
                     ),
@@ -85,13 +85,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
-                      child: SectionTitle('New Arrivals',
-                          action: 'See All',
+                      child: SectionTitle('Produk Terbaru',
+                          action: 'Lihat Semua',
                           onAction: () => Navigator.push(
                               context,
                               MaterialPageRoute(
                                   builder: (_) => const ProductListScreen(
-                                      title: 'New Arrivals')))),
+                                      title: 'Produk Terbaru')))),
                     ),
                   ),
                   SliverToBoxAdapter(
@@ -189,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(
                       builder: (_) => const ProductListScreen(
-                          title: 'Search', autofocusSearch: true))),
+                          title: 'Cari Produk', autofocusSearch: true))),
               child: Container(
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -201,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Icon(Icons.search, size: 20, color: AppColors.sub),
                     SizedBox(width: 8),
-                    Text('Search for sneakers, brands...',
+                    Text('Cari sneakers, brand...',
                         style: TextStyle(color: AppColors.muted, fontSize: 13)),
                   ],
                 ),
@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (_) => const ProductListScreen(
-                        title: 'Filter', openFilter: true))),
+                        title: 'Filter Produk', openFilter: true))),
             child: Container(
               width: 44,
               height: 44,
@@ -236,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
             context,
             MaterialPageRoute(
                 builder: (_) =>
-                    const ProductListScreen(title: 'New Season'))),
+                    const ProductListScreen(title: 'Musim Baru'))),
         child: Container(
           height: 160,
           decoration: BoxDecoration(
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('New Season\nNew Energy',
+                    const Text('Musim Baru\nSemangat Baru',
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 21,
@@ -280,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.3)),
                     const SizedBox(height: 8),
-                    const Text('Discover the latest\nsneaker collection.',
+                    const Text('Temukan koleksi\nsneakers terbaru.',
                         style: TextStyle(
                             color: Colors.white70, fontSize: 11.5, height: 1.35)),
                     const Spacer(),
@@ -295,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Shop Now',
+                          Text('Belanja',
                               style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
@@ -353,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: mark,
               ),
               const SizedBox(height: 6),
-              Text(b ?? 'All',
+              Text(b ?? 'Semua',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

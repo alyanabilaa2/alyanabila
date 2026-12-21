@@ -7,7 +7,7 @@ import '../widgets.dart';
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
 
-  static const double lat = 41.3317, lng = 19.8172;
+  static const double lat = -6.2297, lng = 106.8095;
 
   Future<void> _open(BuildContext context, String url) async {
     try {
@@ -70,19 +70,21 @@ class ContactScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-          leading: const BackChevron(), title: const Text('Na Kontaktoni')),
+          leading: const BackChevron(), title: const Text('Hubungi Kami')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
         children: [
-          card(Icons.phone_outlined, '+355 68 123 4567',
-              'E hënë - E shtunë, 09:00 - 20:00', 'tel:+355681234567'),
+          card(Icons.phone_outlined, '0812-3456-7890',
+              'Senin - Sabtu, 09:00 - 20:00', 'tel:+6281234567890'),
+          card(Icons.chat_outlined, 'WhatsApp',
+              'Chat langsung dengan admin', 'https://wa.me/6281234567890'),
           card(Icons.camera_alt_outlined, '@atlete_trend',
-              'Na ndiqni në Instagram', 'https://instagram.com/atlete_trend'),
-          card(Icons.mail_outline, 'info@atletetrend.al',
-              'Për çdo pyetje dhe bashkëpunim',
-              'mailto:info@atletetrend.al?subject=Pyetje%20nga%20aplikacioni'),
+              'Ikuti kami di Instagram', 'https://instagram.com/atlete_trend'),
+          card(Icons.mail_outline, 'info@atletetrend.id',
+              'Untuk pertanyaan dan kerja sama',
+              'mailto:info@atletetrend.id?subject=Pertanyaan%20dari%20aplikasi'),
           const SizedBox(height: 14),
-          const Text('Lokacioni Ynë',
+          const Text('Lokasi Kami',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           GestureDetector(
@@ -99,7 +101,7 @@ class ContactScreen extends StatelessWidget {
                     const Positioned(
                       left: 26,
                       bottom: 18,
-                      child: Text('Tirana',
+                      child: Text('Jakarta',
                           style: TextStyle(
                               fontSize: 17,
                               color: Color(0xFF8A8A8A),
@@ -129,7 +131,7 @@ class ContactScreen extends StatelessWidget {
               Icon(Icons.location_on_outlined, size: 18),
               SizedBox(width: 8),
               Expanded(
-                  child: Text('Rr. Myslym Shyri, Tiranë, Shqipëri',
+                  child: Text('Jl. Senopati No. 12, Kebayoran Baru, Jakarta Selatan',
                       style: TextStyle(fontSize: 13))),
             ],
           ),
@@ -138,13 +140,13 @@ class ContactScreen extends StatelessWidget {
             children: [
               Icon(Icons.access_time, size: 18, color: AppColors.sub),
               SizedBox(width: 8),
-              Text('Hapur çdo ditë: 09:00 - 20:00',
+              Text('Buka setiap hari: 09:00 - 20:00',
                   style: TextStyle(fontSize: 13, color: AppColors.sub)),
             ],
           ),
           const SizedBox(height: 26),
           BlackButton(
-            label: 'Get Directions',
+            label: 'Petunjuk Arah',
             trailing: Icons.arrow_forward,
             onTap: () => _open(context,
                 'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng'),
@@ -192,7 +194,7 @@ class _MapPainter extends CustomPainter {
     canvas.drawLine(Offset(s.width * 0.9, 0), Offset(s.width * 0.75, s.height), thin);
     final tp = TextPainter(
       text: const TextSpan(
-          text: 'Rruga Myslym Shyri',
+          text: 'Jl. Senopati',
           style: TextStyle(fontSize: 8, color: Color(0xFF9A9A9A))),
       textDirection: TextDirection.ltr,
     )..layout();

@@ -146,7 +146,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Hanya produk diskon (Sale)'),
+                      title: const Text('Hanya produk diskon'),
                       value: sale,
                       onChanged: (v) => setS(() => sale = v),
                     ),
@@ -240,7 +240,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           final activeFilters = [
             if (_brand != null) _brand!,
             if (_category != null) _category!,
-            if (_sale) 'Sale',
+            if (_sale) 'Diskon',
             if (_sort != SortMode.newest) _sortLabel(_sort),
           ];
           return Column(
@@ -253,7 +253,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   onChanged: (_) => setState(() {}),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search for sneakers, brands...',
+                    hintText: 'Cari sneakers, brand...',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _search.text.isEmpty
                         ? null

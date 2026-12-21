@@ -62,7 +62,7 @@ class CartScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
-            title: Text('Your Cart (${app.cartCount})'),
+            title: Text('Keranjang (${app.cartCount})'),
             actions: [
               if (items.isNotEmpty)
                 TextButton(
@@ -70,10 +70,10 @@ class CartScreen extends StatelessWidget {
                     final ok = await confirmDialog(context,
                         title: 'Kosongkan keranjang?',
                         message: 'Semua item di keranjang akan dihapus.',
-                        ok: 'Clear All');
+                        ok: 'Hapus Semua');
                     if (ok) await app.clearCart();
                   },
-                  child: const Text('Clear All',
+                  child: const Text('Hapus Semua',
                       style: TextStyle(
                           color: AppColors.text,
                           fontSize: 13,
@@ -124,14 +124,14 @@ class CartScreen extends StatelessWidget {
                               );
                             }),
                           const SizedBox(height: 10),
-                          const Text('Order Summary',
+                          const Text('Ringkasan Pesanan',
                               style: TextStyle(
                                   fontSize: 17, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 14),
                           _sumRow('Subtotal', rupiah(app.subtotal)),
                           const SizedBox(height: 10),
-                          _sumRow('Shipping',
-                              app.shipping == 0 ? 'Free' : rupiah(app.shipping)),
+                          _sumRow('Ongkos Kirim',
+                              app.shipping == 0 ? 'Gratis' : rupiah(app.shipping)),
                           if (app.shipping > 0)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -162,7 +162,7 @@ class CartScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                       child: BlackButton(
-                        label: 'Checkout',
+                        label: 'Lanjut ke Pembayaran',
                         trailing: Icons.arrow_forward,
                         onTap: () => Navigator.push(
                             context,

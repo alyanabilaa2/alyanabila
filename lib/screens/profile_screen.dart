@@ -146,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
-            title: const Text('Profile'),
+            title: const Text('Profil'),
             actions: [
               IconButton(
                   onPressed: () => _edit(context),
@@ -280,7 +280,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               tile(Icons.storefront_outlined, 'Tentang Atlete Trend',
                   () => push(const AboutScreen())),
-              tile(Icons.support_agent_outlined, 'Na Kontaktoni',
+              tile(Icons.support_agent_outlined, 'Hubungi Kami',
                   () => push(const ContactScreen())),
               tile(Icons.slideshow_outlined, 'Lihat Onboarding', () {
                 Navigator.of(context).push(MaterialPageRoute(

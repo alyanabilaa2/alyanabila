@@ -4,10 +4,10 @@ import 'dart:convert';
 const List<String> kCategories = [
   'Lifestyle',
   'Running',
-  'Classic',
+  'Klasik',
   'Chunky',
-  'Slides & Sandals',
-  'Kids',
+  'Sandal & Slide',
+  'Anak',
 ];
 
 const List<int> kAllSizes = [
@@ -16,25 +16,25 @@ const List<int> kAllSizes = [
 
 /// Palet warna yang bisa dipilih saat menambah / mengubah produk.
 const Map<String, int> kColorPalette = {
-  'Light Bone': 0xFFA89F91,
-  'Black': 0xFF1C1C1C,
-  'Grey': 0xFF8E8E93,
-  'Dark Grey': 0xFF4A4A4A,
-  'White': 0xFFF2F2F2,
-  'Brown': 0xFF7A6248,
-  'Cream': 0xFFE8DFCF,
-  'Pink': 0xFFE59AAE,
-  'Red': 0xFFC62828,
-  'Navy': 0xFF1F2A44,
-  'Green': 0xFF3E6B48,
-  'Silver': 0xFFC0C0C0,
+  'Krem Tulang': 0xFFA89F91,
+  'Hitam': 0xFF1C1C1C,
+  'Abu-abu': 0xFF8E8E93,
+  'Abu Tua': 0xFF4A4A4A,
+  'Putih': 0xFFF2F2F2,
+  'Cokelat': 0xFF7A6248,
+  'Krem': 0xFFE8DFCF,
+  'Merah Muda': 0xFFE59AAE,
+  'Merah': 0xFFC62828,
+  'Biru Dongker': 0xFF1F2A44,
+  'Hijau': 0xFF3E6B48,
+  'Perak': 0xFFC0C0C0,
 };
 
 String colorNameOf(int value) {
   for (final e in kColorPalette.entries) {
     if (e.value == value) return e.key;
   }
-  return 'Custom';
+  return 'Lainnya';
 }
 
 class Product {

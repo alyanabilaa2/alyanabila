@@ -17,11 +17,11 @@ class AboutScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _item(c, Icons.home_outlined, 'Home', () {
+            _item(c, Icons.home_outlined, 'Beranda', () {
               Navigator.of(context).popUntil((r) => r.isFirst);
               shellTab.value = 0;
             }),
-            _item(c, Icons.shopping_bag_outlined, 'Shop', () {
+            _item(c, Icons.shopping_bag_outlined, 'Belanja', () {
               Navigator.of(context).popUntil((r) => r.isFirst);
               shellTab.value = 1;
             }),
@@ -29,7 +29,7 @@ class AboutScreen extends StatelessWidget {
               Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const OrdersScreen()));
             }),
-            _item(c, Icons.support_agent_outlined, 'Na Kontaktoni', () {
+            _item(c, Icons.support_agent_outlined, 'Hubungi Kami', () {
               Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const ContactScreen()));
             }),
@@ -53,10 +53,10 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     const features = [
-      (Icons.verified_user_outlined, '100% Originale'),
-      (Icons.local_shipping_outlined, 'Dërgesë në\ngjithë Shqipërinë'),
-      (Icons.payments_outlined, 'Pagesë në\ndorëzim'),
-      (Icons.support_agent_outlined, 'Mbështetje\n24/7'),
+      (Icons.verified_user_outlined, '100%\nOriginal'),
+      (Icons.local_shipping_outlined, 'Kirim ke\nSeluruh Indonesia'),
+      (Icons.payments_outlined, 'Bayar di\nTempat'),
+      (Icons.support_agent_outlined, 'Layanan\n24/7'),
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -112,7 +112,7 @@ class AboutScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('More\nThan a Store.',
+                  const Text('Lebih dari\nSekadar Toko.',
                       style: TextStyle(
                           fontSize: 26,
                           height: 1.15,
@@ -120,7 +120,7 @@ class AboutScreen extends StatelessWidget {
                           letterSpacing: -0.5)),
                   const SizedBox(height: 14),
                   const Text(
-                    'ATLETE TREND është krijuar për të gjithë ata që jetojnë me stil dhe pasion për sneakers. Ne sjellim modelet më të fundit, origjinale dhe të përzgjedhura me kujdes, për t\'ju ofruar më shumë se thjesht këpucë — një mënyrë jetese.',
+                    'ATLETE TREND hadir untuk kamu yang hidup dengan gaya dan cinta sneakers. Kami menghadirkan model-model terbaru, original, dan dipilih dengan teliti, untuk memberimu lebih dari sekadar sepatu — sebuah gaya hidup.',
                     style: TextStyle(
                         color: Color(0xFF555555), fontSize: 13.5, height: 1.6),
                   ),
@@ -156,7 +156,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 26),
                   BlackButton(
-                    label: 'Mëso më shumë',
+                    label: 'Pelajari Selengkapnya',
                     trailing: Icons.arrow_forward,
                     height: 50,
                     onTap: () => Navigator.push(

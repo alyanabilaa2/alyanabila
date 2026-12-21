@@ -59,24 +59,24 @@ void main() {
     await settle(t, 500);
 
     // ---------- ONBOARDING ----------
-    await pumpUntil(t, find.text('SKIP'), seconds: 60);
+    await pumpUntil(t, find.text('LEWATI'), seconds: 60);
     await shot(t, 'onboarding_1');
-    await tapIt(t, find.text('Explore Now'));
+    await tapIt(t, find.text('Jelajahi'));
     await shot(t, 'onboarding_2');
-    await tapIt(t, find.text('SKIP'));
+    await tapIt(t, find.text('LEWATI'));
 
     // ---------- HOME ----------
-    await pumpUntil(t, find.text('Trending Now'), seconds: 40);
+    await pumpUntil(t, find.text('Sedang Tren'), seconds: 40);
     await shot(t, 'home');
     await tapIt(t, find.text('Adidas'));
     await shot(t, 'home_filter_adidas');
-    await tapIt(t, find.text('All'));
+    await tapIt(t, find.text('Semua'));
     await shot(t, 'home_after_all');
     await t.fling(find.byType(CustomScrollView).first, const Offset(0, 1500), 3000);
     await settle(t);
 
     // ---------- SEARCH ----------
-    await tapIt(t, find.text('Search for sneakers, brands...'));
+    await tapIt(t, find.text('Cari sneakers, brand...'));
     await pumpUntil(t, find.byType(TextField));
     await t.enterText(find.byType(TextField).first, 'samba');
     await settle(t);
@@ -86,28 +86,28 @@ void main() {
 
     // ---------- DETAIL + ADD TO CART ----------
     await tapIt(t, find.text("Nike Air Force 1 '07"));
-    await pumpUntil(t, find.text('Add to Cart'));
+    await pumpUntil(t, find.text('Tambah ke Keranjang'));
     await shot(t, 'detail');
-    await tapIt(t, find.text('Size Guide'));
+    await tapIt(t, find.text('Panduan Ukuran'));
     await shot(t, 'size_guide');
     await t.tapAt(const Offset(20, 60));
     await settle(t);
     await tapIt(t, find.text('42'));
-    await tapIt(t, find.text('Add to Cart'));
+    await tapIt(t, find.text('Tambah ke Keranjang'));
     await pumpUntil(t, find.textContaining('masuk keranjang'));
     await shot(t, 'added_to_cart');
     await back(t);
 
     // ---------- CART ----------
-    await tab(t, 'Cart');
-    await pumpUntil(t, find.textContaining('Your Cart'));
+    await tab(t, 'Keranjang');
+    await pumpUntil(t, find.textContaining('Keranjang ('));
     await shot(t, 'cart');
     await tapIt(t, find.byIcon(Icons.add));
     await settle(t);
     await shot(t, 'cart_qty_plus');
 
     // ---------- CHECKOUT ----------
-    await tapIt(t, find.text('Checkout'));
+    await tapIt(t, find.text('Lanjut ke Pembayaran'));
     await pumpUntil(t, find.text('Metode Pembayaran'));
     await shot(t, 'checkout');
     await tapIt(t, find.text('Transfer Bank'));
@@ -130,13 +130,13 @@ void main() {
     await back(t);
 
     // ---------- FAVORITES ----------
-    await tab(t, 'Favorites');
-    await pumpUntil(t, find.textContaining('Favorites ('));
+    await tab(t, 'Favorit');
+    await pumpUntil(t, find.textContaining('Favorit ('));
     await shot(t, 'favorites');
 
     // ---------- SHOP / CATEGORIES ----------
-    await tab(t, 'Shop');
-    await pumpUntil(t, find.text('Categories'));
+    await tab(t, 'Belanja');
+    await pumpUntil(t, find.text('Kategori'));
     await shot(t, 'categories');
     await tapIt(t, find.text('Running'));
     await pumpUntil(t, find.textContaining('produk'));
@@ -150,7 +150,7 @@ void main() {
     await back(t);
 
     // ---------- CRUD PRODUK ----------
-    await tab(t, 'Profile');
+    await tab(t, 'Profil');
     await pumpUntil(t, find.text('Kelola Produk'));
     await shot(t, 'profile');
     await tapIt(t, find.text('Kelola Produk'));
@@ -203,11 +203,11 @@ void main() {
 
     // ---------- ABOUT / CONTACT / NOTIF ----------
     await tapIt(t, find.text('Tentang Atlete Trend'));
-    await pumpUntil(t, find.text('More\nThan a Store.'));
+    await pumpUntil(t, find.text('Lebih dari\nSekadar Toko.'));
     await shot(t, 'about');
     await back(t);
-    await tapIt(t, find.text('Na Kontaktoni'));
-    await pumpUntil(t, find.text('Lokacioni Ynë'));
+    await tapIt(t, find.text('Hubungi Kami'));
+    await pumpUntil(t, find.text('Lokasi Kami'));
     await shot(t, 'contact');
     await back(t);
     await tapIt(t, find.text('Notifikasi'));

@@ -82,7 +82,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _kv('Alamat', o.address),
             _kv('Pembayaran', o.payment),
             _kv('Subtotal', rupiah(o.subtotal)),
-            _kv('Ongkir', o.shipping == 0 ? 'Free' : rupiah(o.shipping)),
+            _kv('Ongkir', o.shipping == 0 ? 'Gratis' : rupiah(o.shipping)),
             _kv('Total', rupiah(o.total)),
             const SizedBox(height: 18),
             const Text('Ubah Status',

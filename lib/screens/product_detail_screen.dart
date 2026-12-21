@@ -50,7 +50,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Size Guide',
+              const Text('Panduan Ukuran',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               const Text('Panduan ukuran (EU ke panjang kaki)',
@@ -105,6 +105,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           );
         }
         final images = p.images.isEmpty ? [p.cover] : p.images;
+        // Ukuran otomatis terpilih supaya tombol keranjang langsung bisa dipakai.
+        if (_size == null || !p.sizes.contains(_size)) {
+          _size = p.sizes.isEmpty
+              ? 0
+              : (p.sizes.contains(42) ? 42 : p.sizes[p.sizes.length ~/ 2]);
+        }
         if (_img >= images.length) _img = 0;
         if (_color >= p.colors.length) _color = 0;
         final fav = app.isFav(p.id);
@@ -193,7 +199,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   child: Container(
                                     color: AppColors.card,
                                     child: AppImage(images[i],
-                                        fit: BoxFit.cover),
+                                        fit: BoxFit.contain),
                                   ),
                                 ),
                               ),
@@ -350,14 +356,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             const SizedBox(height: 18),
                             Row(
                               children: [
-                                const Text('Size',
+                                const Text('Ukuran',
                                     style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600)),
                                 const Spacer(),
                                 GestureDetector(
                                   onTap: _sizeGuide,
-                                  child: const Text('Size Guide',
+                                  child: const Text('Panduan Ukuran',
                                       style: TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w500,
@@ -400,7 +406,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             const SizedBox(height: 18),
                             Text.rich(TextSpan(children: [
                               const TextSpan(
-                                  text: 'Color: ',
+                                  text: 'Warna: ',
                                   style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600)),
@@ -465,7 +471,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: BlackButton(
-                          label: p.stock > 0 ? 'Add to Cart' : 'Sold Out',
+                          label: p.stock > 0 ? 'Tambah ke Keranjang' : 'Stok Habis',
                           icon: Icons.shopping_bag_outlined,
                           onTap: p.stock <= 0
                               ? null

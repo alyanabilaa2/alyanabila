@@ -18,11 +18,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   late final _name = TextEditingController(text: app.userName);
   late final _phone = TextEditingController(text: app.userPhone);
   late final _address = TextEditingController(text: app.userAddress);
-  String _payment = 'Pagesë në dorëzim (COD)';
+  String _payment = 'Bayar di Tempat (COD)';
   bool _busy = false;
 
   static const _payments = [
-    ('Pagesë në dorëzim (COD)', Icons.payments_outlined),
+    ('Bayar di Tempat (COD)', Icons.payments_outlined),
     ('Transfer Bank', Icons.account_balance_outlined),
     ('E-Wallet', Icons.account_balance_wallet_outlined),
   ];
@@ -57,7 +57,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(leading: const BackChevron(), title: const Text('Checkout')),
+      appBar: AppBar(leading: const BackChevron(), title: const Text('Pembayaran')),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) => Form(
@@ -167,7 +167,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 }),
               const Divider(height: 24),
               _row('Subtotal', rupiah(app.subtotal)),
-              _row('Shipping', app.shipping == 0 ? 'Free' : rupiah(app.shipping)),
+              _row('Ongkos Kirim', app.shipping == 0 ? 'Gratis' : rupiah(app.shipping)),
               const SizedBox(height: 6),
               _row('Total', rupiah(app.total), bold: true),
               const SizedBox(height: 24),

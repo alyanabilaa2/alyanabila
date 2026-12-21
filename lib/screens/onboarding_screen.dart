@@ -18,20 +18,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
     _OBPage(
       image: 'hero',
-      title: 'More\nThan Sneakers.\nA Lifestyle.',
-      body: 'Original brands. New trends.\nYour next favorite pair.',
+      title: 'Lebih dari\nSekadar Sneakers.\nGaya Hidup.',
+      body: 'Brand original. Tren terbaru.\nPasangan favoritmu berikutnya.',
       align: Alignment(0, -0.35),
     ),
     _OBPage(
       image: 'about',
-      title: 'Only\n100% Original.\nAlways.',
-      body: 'Every pair is checked by hand.\nNo fakes. No compromises.',
+      title: 'Dijamin\n100% Original.\nSelalu.',
+      body: 'Setiap pasang dicek satu per satu.\nTanpa barang palsu.',
       align: Alignment(0, -0.2),
     ),
     _OBPage(
       image: 'banner',
-      title: 'Fast Delivery.\nEasy Returns.',
-      body: 'Shipping across Albania and\npayment on delivery.',
+      title: 'Kirim Cepat.\nRetur Mudah.',
+      body: 'Pengiriman ke seluruh Indonesia\ndan bisa bayar di tempat.',
       align: Alignment(0.4, -0.2),
     ),
   ];
@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     border: Border.all(color: Colors.white70),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('SKIP',
+                  child: const Text('LEWATI',
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 10.5,
@@ -155,8 +155,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           Text(
                               _page == _pages.length - 1
-                                  ? 'Get Started'
-                                  : 'Explore Now',
+                                  ? 'Mulai Sekarang'
+                                  : 'Jelajahi',
                               style: const TextStyle(
                                   fontSize: 15, fontWeight: FontWeight.w500)),
                           const SizedBox(width: 8),
