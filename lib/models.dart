@@ -380,3 +380,44 @@ class AppNotification {
         read: ((m['is_read'] as num?)?.toInt() ?? 0) == 1,
       );
 }
+
+class ChatMessage {
+  final int id;
+  final String thread;
+  final String buyerName;
+  final String sender; // 'pembeli' | 'penjual'
+  final String body;
+  final int createdAt;
+  final bool readBySeller;
+  final bool readByBuyer;
+
+  const ChatMessage({
+    required this.id,
+    required this.thread,
+    required this.buyerName,
+    required this.sender,
+    required this.body,
+    required this.createdAt,
+    required this.readBySeller,
+    required this.readByBuyer,
+  });
+
+  factory ChatMessage.fromMap(Map<String, dynamic> m) => ChatMessage(
+        id: (m['id'] as num?)?.toInt() ?? 0,
+        thread: (m['thread'] ?? '').toString(),
+        buyerName: (m['buyer_name'] ?? '').toString(),
+        sender: (m['sender'] ?? 'pembeli').toString(),
+        body: (m['body'] ?? '').toString(),
+        createdAt: (m['created_at'] as num?)?.toInt() ?? 0,
+        readBySeller: m['read_by_seller'] == true,
+        readByBuyer: m['read_by_buyer'] == true,
+      );
+}
+
+class ChatThread {
+  final String thread;
+  final String buyerName;
+  final ChatMessage last;
+  final int unread;
+  const ChatThread(this.thread, this.buyerName, this.last, this.unread);
+}

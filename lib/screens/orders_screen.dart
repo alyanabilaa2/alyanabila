@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'chat_screen.dart';
 
 const kOrderStatuses = ['Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
 
@@ -84,6 +85,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _kv('Subtotal', rupiah(o.subtotal)),
             _kv('Ongkir', o.shipping == 0 ? 'Gratis' : rupiah(o.shipping)),
             _kv('Total', rupiah(o.total)),
+            if (!app.isSeller) ...[
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.black,
+                  minimumSize: const Size.fromHeight(50),
+                  side: const BorderSide(color: Color(0xFFDDDDDD)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () {
+                  Navigator.pop(c);
+                  openChat(context,
+                      draft: 'Halo kak, saya mau tanya pesanan ${o.code}. ');
+                },
+                icon: const Icon(Icons.chat_bubble_outline_rounded),
+                label: const Text('Tanya Penjual'),
+              ),
+            ],
             if (!app.isSeller && o.status == 'Diproses') ...[
               const SizedBox(height: 18),
               BlackButton(

@@ -47,7 +47,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (order == null) {
-      toast(context, 'Keranjang kosong');
+      final err = app.lastCheckoutError ?? 'Keranjang kosong';
+      await showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('Checkout gagal',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          content: Text('$err\n\nStok sudah diperbarui sesuai data penjual. Silakan cek keranjangmu.',
+              style: const TextStyle(color: AppColors.sub, height: 1.4)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Mengerti',
+                    style: TextStyle(color: AppColors.black))),
+          ],
+        ),
+      );
       return;
     }
     Navigator.pushReplacement(context,

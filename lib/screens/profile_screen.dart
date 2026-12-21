@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'about_screen.dart';
 import 'auth_screen.dart';
+import 'chat_screen.dart';
 import 'contact_screen.dart';
 import 'main_shell.dart';
 import 'manage_products_screen.dart';
@@ -287,6 +288,10 @@ class ProfileScreen extends StatelessWidget {
                 tile(Icons.receipt_long_outlined, 'Pesanan Saya',
                     () => push(const OrdersScreen()),
                     trailing: '${app.orders.length}'),
+              tile(Icons.chat_bubble_outline_rounded,
+                  app.isSeller ? 'Pesan Pembeli' : 'Chat dengan Penjual',
+                  () => openChat(context),
+                  trailing: app.unreadChat > 0 ? '${app.unreadChat} baru' : null),
               tile(Icons.notifications_none, 'Notifikasi',
                   () => push(const NotificationsScreen()),
                   trailing: app.unreadCount > 0 ? '${app.unreadCount} baru' : null),

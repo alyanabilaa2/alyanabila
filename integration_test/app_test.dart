@@ -264,6 +264,10 @@ void main() {
     await pumpUntil(t, find.text('Lokasi Kami'));
     await shot(t, 'contact');
     await back(t);
+    await tapIt(t, find.text('Pesan Pembeli'));
+    await pumpUntil(t, find.text('Pesan Pembeli'));
+    await shot(t, 'chat_list');
+    await back(t);
     await tapIt(t, find.text('Notifikasi'));
     await shot(t, 'notifications');
     await back(t);

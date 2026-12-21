@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'chat_screen.dart';
 import 'main_shell.dart';
 import 'product_form_screen.dart';
 
@@ -128,6 +129,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     children: [
                       const BackChevron(),
                       const Spacer(),
+                      if (!app.isSeller)
+                        IconButton(
+                          tooltip: 'Tanya Penjual',
+                          onPressed: () => openChat(context,
+                              draft:
+                                  'Halo kak, saya mau tanya tentang ${p.name}. '),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded,
+                              size: 23),
+                        ),
                       IconButton(
                         onPressed: () => app.toggleFav(p),
                         icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
@@ -486,9 +496,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   final c = p.colors.isEmpty
                                       ? 0xFF8E8E93
                                       : p.colors[_color];
-                                  await app.addToCart(
+                                  final stockErr = await app.addToCart(
                                       p, _size!, c, colorName, _qty);
                                   if (!context.mounted) return;
+                                  if (stockErr != null) {
+                                    toast(context, stockErr);
+                                    return;
+                                  }
                                   final nav = Navigator.of(context);
                                   final messenger =
                                       ScaffoldMessenger.of(context);

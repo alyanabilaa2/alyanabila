@@ -6,6 +6,7 @@ import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'chat_screen.dart';
 import 'main_shell.dart';
 import 'notifications_screen.dart';
 import 'product_detail_screen.dart';
@@ -133,6 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           const AtLogo(size: 38),
           const Spacer(),
+          const ChatIconButton(),
           Stack(
             children: [
               IconButton(

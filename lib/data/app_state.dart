@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -75,7 +76,9 @@ class AppState extends ChangeNotifier {
     await _loadLocal();
 
     if (cloud.ready) {
+      _startRealtime();
       await syncFromCloud(silent: true);
+      await loadMessages();
     }
 
     // Versi lama mengisi keranjang dengan barang contoh: kosongkan sekali.
@@ -366,7 +369,17 @@ class AppState extends ChangeNotifier {
   double get shipping => (subtotal >= 1000000 || cart.isEmpty) ? 0 : 25000;
   double get total => subtotal + shipping;
 
-  Future<void> addToCart(Product p, int size, int color, String colorName, int qty) async {
+  /// Mengembalikan pesan error bila stok tidak cukup.
+  Future<String?> addToCart(
+      Product p, int size, int color, String colorName, int qty) async {
+    final inCart = cart
+        .where((c) => c.productId == p.id)
+        .fold<int>(0, (a, b) => a + b.qty);
+    if (inCart + qty > p.stock) {
+      return p.stock - inCart <= 0
+          ? 'Stok ${p.name} sudah habis di keranjangmu'
+          : 'Stok tersisa ${p.stock - inCart} pasang';
+    }
     final existing = cart.where((c) =>
         c.productId == p.id && c.size == size && c.color == color);
     if (existing.isNotEmpty) {
@@ -386,6 +399,7 @@ class AppState extends ChangeNotifier {
     }
     cart = (await _db.all('cart')).map(CartItem.fromMap).toList();
     notifyListeners();
+    return null;
   }
 
   Future<void> updateCartItem(CartItem c) async {
@@ -412,6 +426,8 @@ class AppState extends ChangeNotifier {
   }
 
   // ======================= ORDERS =======================
+  String? lastCheckoutError;
+
   Future<ShopOrder?> checkout({
     required String name,
     required String phone,
@@ -449,19 +465,45 @@ class AppState extends ChangeNotifier {
       status: 'Diproses',
       createdAt: now.millisecondsSinceEpoch,
     );
+    lastCheckoutError = null;
     if (cloud.ready) {
+      // Stok dicek & dikurangi di server dalam satu transaksi,
+      // sehingga stok penjual dan pembeli selalu sama.
       try {
-        final row =
-            await cloud.insertOrder({...order.toMap(), 'owner': ownerKey});
-        final saved = ShopOrder.fromMap(row);
+        final m = order.toMap();
+        final row = await cloud.placeOrder({
+          'p_owner': ownerKey,
+          'p_code': code,
+          'p_items': m['items'],
+          'p_lines': lines
+              .map((l) => {'pid': l.productId, 'qty': l.qty, 'name': l.name})
+              .toList(),
+          'p_subtotal': order.subtotal,
+          'p_shipping': order.shipping,
+          'p_total': order.total,
+          'p_name': name,
+          'p_phone': phone,
+          'p_address': address,
+          'p_payment': payment,
+          'p_created_at': order.createdAt,
+        });
+        final saved = ShopOrder.fromMap(_cleanRow(row));
         await _db.insert('orders', {...saved.toMap(), 'id': saved.id});
-      } catch (_) {
-        await _db.insert('orders', order.toMap());
+      } catch (e) {
+        lastCheckoutError = e.toString();
+        await syncFromCloud(silent: true);
+        return null;
       }
-    } else {
-      await _db.insert('orders', order.toMap());
+      await _db.clear('cart');
+      await syncFromCloud(silent: true);
+      await _addNotif('Pesanan $code berhasil 🎉',
+          'Total ${rupiah(order.total)} • ${order.itemCount} item sedang diproses.');
+      await _loadLocal();
+      notifyListeners();
+      return orders.firstWhere((o) => o.code == code, orElse: () => order);
     }
-    // kurangi stok
+    await _db.insert('orders', order.toMap());
+    // kurangi stok (mode offline)
     for (final l in lines) {
       final p = productById(l.productId);
       if (p != null) {
@@ -487,7 +529,9 @@ class AppState extends ChangeNotifier {
     final upd = o.copyWith(status: status);
     if (cloud.ready) {
       try {
-        await cloud.updateOrder(o.id!, {'status': status});
+        // Server mengembalikan stok bila pesanan dibatalkan.
+        await cloud.setOrderStatus(o.id!, status);
+        await syncFromCloud(silent: true);
       } catch (_) {}
     }
     await _db.update('orders', o.id!, upd.toMap());
@@ -576,6 +620,105 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  // ======================= CHAT & REALTIME =======================
+  List<ChatMessage> messages = [];
+  Timer? _rtDebounce;
+  final Set<String> _rtPending = {};
+
+  void _startRealtime() {
+    cloud.listen((table) {
+      _rtPending.add(table);
+      _rtDebounce?.cancel();
+      _rtDebounce = Timer(const Duration(milliseconds: 500), () async {
+        final t = Set<String>.from(_rtPending);
+        _rtPending.clear();
+        if (t.contains('products') || t.contains('orders')) {
+          await syncFromCloud(silent: true);
+        }
+        if (t.contains('messages')) await loadMessages();
+      });
+    });
+  }
+
+  Future<void> loadMessages() async {
+    if (!cloud.ready || session == null) {
+      messages = [];
+      notifyListeners();
+      return;
+    }
+    try {
+      final rows = await cloud.fetchMessages(isSeller ? null : ownerKey);
+      messages = rows.map(ChatMessage.fromMap).toList();
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  List<ChatMessage> threadMessages(String thread) =>
+      messages.where((m) => m.thread == thread).toList();
+
+  /// Daftar percakapan (untuk penjual), terbaru di atas.
+  List<ChatThread> get threads {
+    final map = <String, List<ChatMessage>>{};
+    for (final m in messages) {
+      (map[m.thread] ??= []).add(m);
+    }
+    final list = map.entries.map((e) {
+      final msgs = e.value;
+      final name = msgs
+          .map((m) => m.buyerName)
+          .firstWhere((n) => n.isNotEmpty, orElse: () => 'Pembeli');
+      final unread =
+          msgs.where((m) => m.sender == 'pembeli' && !m.readBySeller).length;
+      return ChatThread(e.key, name, msgs.last, unread);
+    }).toList()
+      ..sort((a, b) => b.last.id.compareTo(a.last.id));
+    return list;
+  }
+
+  int get unreadChat => isSeller
+      ? messages.where((m) => m.sender == 'pembeli' && !m.readBySeller).length
+      : messages.where((m) => m.sender == 'penjual' && !m.readByBuyer).length;
+
+  Future<String?> sendMessage(String thread, String body) async {
+    final text = body.trim();
+    if (text.isEmpty) return null;
+    if (!cloud.ready) return 'Chat butuh koneksi internet';
+    final buyerName = isSeller
+        ? threadMessages(thread).map((m) => m.buyerName).firstWhere(
+            (n) => n.isNotEmpty,
+            orElse: () => 'Pembeli')
+        : (isGuest ? 'Tamu' : userName);
+    try {
+      await cloud.sendMessage({
+        'thread': thread,
+        'buyer_name': buyerName,
+        'sender': isSeller ? 'penjual' : 'pembeli',
+        'body': text,
+        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'read_by_seller': isSeller,
+        'read_by_buyer': !isSeller,
+      });
+      await loadMessages();
+      return null;
+    } catch (e) {
+      return 'Gagal mengirim pesan';
+    }
+  }
+
+  Future<void> markThreadRead(String thread) async {
+    if (!cloud.ready) return;
+    final has = isSeller
+        ? messages.any((m) =>
+            m.thread == thread && m.sender == 'pembeli' && !m.readBySeller)
+        : messages.any((m) =>
+            m.thread == thread && m.sender == 'penjual' && !m.readByBuyer);
+    if (!has) return;
+    try {
+      await cloud.markRead(thread, asSeller: isSeller);
+      await loadMessages();
+    } catch (_) {}
+  }
+
   // ======================= AKUN =======================
   /// Pemilik pesanan: email akun, atau ID perangkat untuk tamu.
   String get ownerKey {
@@ -600,6 +743,7 @@ class AppState extends ChangeNotifier {
       } catch (_) {}
     }
     await _loadLocal();
+    await loadMessages();
   }
 
   Future<void> _applySession(Map<String, dynamic> u) async {
@@ -672,6 +816,7 @@ class AppState extends ChangeNotifier {
     await prefs.remove('session');
     await _db.clear('cart');
     await _db.clear('orders');
+    messages = [];
     await _loadLocal();
     notifyListeners();
   }

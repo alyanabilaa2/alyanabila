@@ -93,6 +93,69 @@ class CloudService {
     } catch (_) {}
   }
 
+  // ---------------- CHECKOUT & STATUS (atomik di server) ----------------
+  Future<Map<String, dynamic>> placeOrder(Map<String, dynamic> params) =>
+      callUser('place_order', params);
+
+  Future<Map<String, dynamic>> setOrderStatus(int id, String status) =>
+      callUser('set_order_status', {'p_id': id, 'p_status': status});
+
+  // ---------------- CHAT ----------------
+  Future<List<Map<String, dynamic>>> fetchMessages(String? thread) async {
+    final base = _c.from('messages').select();
+    final res = await (thread == null ? base : base.eq('thread', thread))
+        .order('id', ascending: true)
+        .limit(1000);
+    return res.map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  Future<void> sendMessage(Map<String, dynamic> row) async {
+    await _c.from('messages').insert(row);
+  }
+
+  Future<void> markRead(String thread, {required bool asSeller}) async {
+    if (asSeller) {
+      await _c
+          .from('messages')
+          .update({'read_by_seller': true})
+          .eq('thread', thread)
+          .eq('sender', 'pembeli');
+    } else {
+      await _c
+          .from('messages')
+          .update({'read_by_buyer': true})
+          .eq('thread', thread)
+          .eq('sender', 'penjual');
+    }
+  }
+
+  // ---------------- REALTIME ----------------
+  RealtimeChannel? _channel;
+
+  /// Dengarkan perubahan tabel products / orders / messages secara langsung.
+  void listen(void Function(String table) onChange) {
+    if (!ready || _channel != null) return;
+    try {
+      _channel = _c.channel('atlete-sync')
+        ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'products',
+            callback: (_) => onChange('products'))
+        ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'orders',
+            callback: (_) => onChange('orders'))
+        ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'messages',
+            callback: (_) => onChange('messages'))
+        ..subscribe();
+    } catch (_) {}
+  }
+
   // ---------------- STORAGE ----------------
   Future<String> uploadImage(Uint8List bytes) async {
     final path =
