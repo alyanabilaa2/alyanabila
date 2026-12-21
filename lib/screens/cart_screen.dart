@@ -265,10 +265,16 @@ class _CartTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(rupiah(product.price * item.qty),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
-                    const Spacer(),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(rupiah(product.price * item.qty),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 15)),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
                     QtyStepper(
                       value: item.qty,
                       max: product.stock > 0 ? product.stock : 99,

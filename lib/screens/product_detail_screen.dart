@@ -43,8 +43,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void _sizeGuide() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -488,20 +489,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       p, _size!, c, colorName, _qty);
                                   if (!context.mounted) return;
                                   final nav = Navigator.of(context);
-                                  ScaffoldMessenger.of(context)
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  messenger
                                     ..hideCurrentSnackBar()
                                     ..showSnackBar(SnackBar(
                                       content: Text(
                                           '${p.name} (EU $_size) masuk keranjang'),
+                                      duration: const Duration(seconds: 3),
                                       action: SnackBarAction(
                                         label: 'Lihat',
                                         textColor: Colors.white,
                                         onPressed: () {
+                                          messenger.hideCurrentSnackBar();
                                           nav.popUntil((r) => r.isFirst);
                                           shellTab.value = 3;
                                         },
                                       ),
                                     ));
+                                  // Snackbar ber-aksi tidak hilang sendiri di
+                                  // Flutter terbaru, jadi ditutup manual.
+                                  Future.delayed(const Duration(seconds: 3),
+                                      () => messenger.hideCurrentSnackBar());
                                 },
                         ),
                       ),

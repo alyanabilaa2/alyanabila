@@ -235,7 +235,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                   const SizedBox(height: 12),
                                   Row(
                                     children: [
-                                      for (final l in o.lines.take(4))
+                                      for (final l in o.lines.take(3))
                                         Container(
                                           margin:
                                               const EdgeInsets.only(right: 6),
@@ -253,7 +253,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                                   fit: BoxFit.cover),
                                         ),
                                       const Spacer(),
-                                      Column(
+                                      Flexible(
+                                        flex: 0,
+                                        child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.end,
                                         children: [
@@ -264,8 +266,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                           Text(rupiah(o.total),
                                               style: const TextStyle(
                                                   fontWeight: FontWeight.w700,
-                                                  fontSize: 16)),
+                                                  fontSize: 15)),
                                         ],
+                                      ),
                                       ),
                                     ],
                                   ),
