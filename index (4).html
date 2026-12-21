@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Kost</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coklat-tua:#3e2723; --coklat:#6d4c41; --coklat-muda:#8d6e63;
+  --krem:#f6f1eb; --krem-tua:#efe6dd; --garis:#e0d6cc; --emas:#c8a27a;
+  --putri:#f8bbd0; --putra:#bbdefb; --merah:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins',sans-serif;background:var(--krem);color:#222}
+h1,h2,h3,.serif{font-family:'Playfair Display',serif;color:var(--coklat-tua);margin:0}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:14px;width:100%;padding:13px 14px;border:1px solid var(--garis);border-radius:14px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--coklat);box-shadow:0 0 0 3px rgba(109,76,65,.12)}
+.btn{background:var(--coklat);color:#fff;padding:14px 18px;border-radius:14px;font-weight:600;font-size:15px;width:100%;transition:.2s}
+.btn:hover{background:var(--coklat-tua)}
+.btn-outline{background:#fff;color:var(--merah);border:1px solid #f3b6b6}
+.btn-outline:hover{background:#fff5f5}
+.hidden{display:none!important}
+.app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;background:var(--krem)}
+@media(min-width:560px){.app{box-shadow:0 0 40px rgba(0,0,0,.08)}}
+
+/* LOGIN */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(rgba(62,39,35,.25),rgba(62,39,35,.93)),url('https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=1200&q=80') center/cover}
+.login-wrap{width:100%;max-width:380px;text-align:center;color:#fff}
+.logo{width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:34px;margin:0 auto 12px}
+.login-wrap h1{color:#fff;font-size:38px}
+.login-wrap>p{color:rgba(255,255,255,.75);margin:6px 0 26px}
+.login-box{background:#fff;border-radius:24px;padding:24px;text-align:left;color:#222;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.login-box p{color:var(--coklat-muda);margin:4px 0 18px;font-size:14px}
+.login-box input{margin-bottom:12px}
+
+/* HERO */
+.hero{height:220px;position:relative;color:#fff;
+  background:linear-gradient(rgba(62,39,35,.35),rgba(62,39,35,.88)),url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1000&q=80') center/cover}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.topbar .serif{color:#fff;font-size:22px}
+.icon-btn{background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:12px;font-size:18px}
+.hero-text{position:absolute;left:20px;bottom:22px}
+.hero-text small{opacity:.8}
+.hero-text h2{color:#fff;font-size:27px;line-height:1.2;margin-top:4px}
+
+/* FILTER */
+.tools{padding:16px}
+.chips{display:flex;gap:8px;align-items:center;margin-top:12px}
+.chip{background:#fff;border:1px solid var(--garis);color:var(--coklat-tua);padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500}
+.chip.on{background:var(--coklat);color:#fff;border-color:var(--coklat)}
+.count{margin-left:auto;color:var(--coklat-muda);font-size:13px}
+
+/* CARD KAMAR */
+.list{padding:0 16px 110px;display:grid;gap:16px}
+.card{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;transition:.2s;box-shadow:0 2px 10px rgba(62,39,35,.05)}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(62,39,35,.12)}
+.card-img{height:170px;background:var(--krem-tua) center/cover;position:relative}
+.tags{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;color:var(--coklat-tua)}
+.tag.putri{background:var(--putri)} .tag.putra{background:var(--putra)}
+.tag.best{background:#ffe082} .tag.laris{background:#ffab91}
+.card-body{padding:14px 16px 16px}
+.card-body h3{font-size:20px}
+.fas{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 12px;font-size:12px;color:var(--coklat-muda)}
+.price-row{display:flex;align-items:center}
+.price{font-weight:700;font-size:17px;color:var(--coklat)}
+.per{font-size:12px;color:var(--coklat-muda);margin-left:3px}
+.arrow{margin-left:auto;background:var(--krem-tua);color:var(--coklat);width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.empty{text-align:center;color:var(--coklat-muda);padding:60px 20px}
+.empty .big{font-size:60px}
+
+/* HALAMAN (detail/form) */
+.page{position:fixed;inset:0;background:var(--krem);overflow:auto;z-index:20;animation:slide .25s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.page-inner{max-width:520px;margin:0 auto;padding-bottom:110px}
+.page-head{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.back{background:#fff;width:40px;height:40px;border-radius:12px;font-size:18px;color:var(--coklat-tua)}
+.page-head h2{font-size:22px}
+.detail-img{height:280px;background:var(--krem-tua) center/cover;position:relative}
+.detail-img .back{position:absolute;left:16px;top:16px}
+.content{padding:20px}
+.fas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 22px}
+.fas-item{background:#fff;border:1px solid #ede3d9;border-radius:16px;padding:14px 6px;text-align:center;font-size:12px;font-weight:500}
+.fas-item span{display:block;font-size:22px;margin-bottom:4px}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:25}
+.bottom-bar .in{max-width:520px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:12px 20px}
+.bottom-bar small{color:var(--coklat-muda);display:block}
+.bottom-bar .btn{flex:1}
+
+/* FORM */
+label.l{display:block;font-weight:600;color:var(--coklat-tua);margin:18px 0 8px;font-size:14px}
+.ringkas{background:#fff;border-radius:18px;padding:10px;display:flex;gap:12px;align-items:center}
+.ringkas .th{width:70px;height:70px;border-radius:12px;background:var(--krem-tua) center/cover;flex-shrink:0}
+.stepper{display:flex;align-items:center;background:#fff;border:1px solid var(--garis);border-radius:14px;padding:6px 8px 6px 14px}
+.stepper b{flex:1}
+.stepper button{width:40px;height:40px;border-radius:12px;background:var(--krem-tua);color:var(--coklat);font-size:20px;margin-left:6px}
+.stepper button:disabled{opacity:.4;cursor:default}
+.metode{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pay{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:14px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--coklat-tua);transition:.2s}
+.pay span{display:block;font-size:22px;margin-bottom:4px}
+.pay.on{background:var(--coklat);border-color:var(--coklat);color:#fff}
+.sub{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sub .chip.on{background:var(--krem-tua);color:var(--coklat-tua);border-color:var(--coklat)}
+.err{color:var(--merah);font-size:12px;margin-top:4px;min-height:0}
+
+/* BOOKING SAYA */
+.head2{display:flex;align-items:center;padding:16px 16px 8px}
+.head2 h1{font-size:26px;flex:1}
+.head2 .icon-btn{background:#fff;color:var(--coklat-tua);margin-left:8px}
+.summary{margin:4px 16px 14px;padding:18px;border-radius:20px;color:#fff;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--coklat-tua),var(--coklat))}
+.summary small{opacity:.75;display:block}
+.summary .serif{color:#fff;font-size:22px}
+.bk{background:#fff;border-radius:18px;padding:12px 4px 12px 12px;display:flex;gap:12px;cursor:pointer;position:relative}
+.bk .th{width:84px;height:84px;border-radius:14px;background:var(--krem-tua) center/cover;flex-shrink:0}
+.bk .info{flex:1;min-width:0}
+.bk .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .row{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}
+.bk .pk{color:var(--coklat-muda);font-size:13px}
+.bk .tot{margin-left:auto;color:var(--coklat);font-weight:700;font-size:14px}
+.bk .dibuat{font-size:11px;color:#999;margin-top:4px}
+.kebab{background:none;width:36px;height:36px;border-radius:50%;font-size:20px;color:#555;align-self:flex-start}
+.kebab:hover{background:var(--krem)}
+.menu{position:absolute;right:10px;top:46px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);overflow:hidden;z-index:5;min-width:140px}
+.menu button{display:block;width:100%;text-align:left;padding:12px 16px;background:#fff;font-size:14px}
+.menu button:hover{background:var(--krem)}
+.menu .del{color:var(--merah)}
+
+/* NAV BAWAH */
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.06);z-index:10}
+.nav .in{max-width:520px;margin:0 auto;display:flex}
+.nav button{flex:1;background:none;padding:10px 0 12px;font-size:12px;font-weight:500;color:#777;position:relative}
+.nav button span{display:block;margin:0 auto 3px;width:56px;padding:4px 0;border-radius:16px;font-size:18px}
+.nav button.on{color:var(--coklat-tua)}
+.nav button.on span{background:var(--krem-tua)}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--merah);color:#fff;font-size:10px;border-radius:10px;padding:1px 6px}
+.fab{position:fixed;bottom:84px;right:max(16px,calc(50% - 244px));background:var(--coklat);color:#fff;padding:15px 20px;border-radius:18px;font-weight:600;box-shadow:0 6px 18px rgba(109,76,65,.4);z-index:11}
+
+/* MODAL / STRUK */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.overlay.sheet{align-items:flex-end;padding:0}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:400px;max-height:90vh;overflow:auto;text-align:center}
+.sheet .modal{max-width:520px;border-radius:28px 28px 0 0;animation:up .25s}
+@keyframes up{from{transform:translateY(40px)}}
+.ok-ic{width:64px;height:64px;border-radius:50%;background:#e8f5e9;color:#2e7d32;font-size:34px;display:grid;place-items:center;margin:0 auto 12px}
+.struk{background:var(--krem);border-radius:16px;padding:14px 16px;margin:14px 0 16px;text-align:left;font-size:14px}
+.struk div{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.struk div span:first-child{color:var(--coklat-muda);flex-shrink:0}
+.struk div span:last-child{text-align:right;font-weight:500}
+.struk hr{border:none;border-top:1px solid var(--garis);margin:8px 0}
+.struk .t span:last-child{color:var(--coklat);font-weight:700;font-size:16px}
+.row-btn{display:flex;gap:12px}
+.handle{width:40px;height:4px;border-radius:4px;background:#ddd;margin:-8px auto 16px}
+.sheet-img{height:150px;border-radius:18px;background:var(--krem-tua) center/cover;margin-bottom:14px}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;z-index:60;display:flex;gap:16px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:fade .2s}
+.toast button{background:none;color:#ffcc80;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="logo">🏠</div>
+    <h1>Maison Kost</h1>
+    <p>Kost nyaman & modern, booking dalam genggaman</p>
+    <div class="login-box">
+      <h2 style="font-size:22px">Selamat datang 👋</h2>
+      <p>Masuk untuk mulai booking kamar</p>
+      <input id="user" placeholder="👤  Nama">
+      <input id="pass" type="password" placeholder="🔒  Password" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn" onclick="login()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="main" class="app hidden">
+
+  <!-- TAB KAMAR -->
+  <div id="tabKamar">
+    <div class="hero">
+      <div class="topbar">
+        <span class="serif">Maison Kost</span>
+        <button class="icon-btn" title="Logout" onclick="logout()">🚪</button>
+      </div>
+      <div class="hero-text">
+        <small id="halo"></small>
+        <h2>Cari kost nyaman<br>& modern 🤎</h2>
+      </div>
+    </div>
+    <div class="tools">
+      <input id="cari" placeholder="🔍  Cari paket atau fasilitas (AC, TV...)" oninput="tampilKamar()">
+      <div class="chips">
+        <button class="chip on" data-f="semua" onclick="setFilter(this)">Semua</button>
+        <button class="chip" data-f="putri" onclick="setFilter(this)">Putri</button>
+        <button class="chip" data-f="putra" onclick="setFilter(this)">Putra</button>
+        <span class="count" id="jumlahKamar"></span>
+      </div>
+    </div>
+    <div class="list" id="paketList"></div>
+  </div>
+
+  <!-- TAB BOOKING SAYA -->
+  <div id="tabBooking" class="hidden">
+    <div class="head2">
+      <h1>Booking Saya</h1>
+      <button class="icon-btn" title="Muat ulang" onclick="tampilBooking()">↻</button>
+      <button class="icon-btn" title="Logout" onclick="logout()">🚪</button>
+    </div>
+    <div id="bookingWrap"></div>
+    <button class="fab" onclick="bukaForm()">＋ Booking</button>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav"><div class="in">
+    <button id="navKamar" class="on" onclick="pindahTab('kamar')"><span>🛏️</span>Kamar</button>
+    <button id="navBooking" onclick="pindahTab('booking')"><span>🧾</span>Booking Saya<b class="badge hidden" id="badge"></b></button>
+  </div></div>
+</div>
+
+<!-- HALAMAN DETAIL & FORM dibuat lewat JS -->
+<div id="pageHost"></div>
+<div id="modalHost"></div>
+
+<script>
+// ================= HELPER =================
+const rupiah = n => "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const tgl = s => { const d = new Date(s); return `${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`; };
+const p2 = n => String(n).padStart(2,"0");
+const tglJam = s => { const d = new Date(s); return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+const IKON = {Kasur:"🛏️",Lemari:"🚪",WiFi:"📶",AC:"❄️",TV:"📺","KM Dalam":"🛁",Dapur:"🍳",Kulkas:"🧊"};
+const U = "https://images.unsplash.com/", Q = "?w=900&q=80&auto=format&fit=crop";
+
+// ================= DATA PAKET =================
+const paket = [
+ {nama:"Hemat Putri",label:"putri",harga:500000,fasilitas:"Kasur, Lemari, WiFi",img:U+"photo-1505693416388-ac5ce068fe85"+Q},
+ {nama:"Hemat Putra",label:"putra",harga:500000,fasilitas:"Kasur, Lemari, WiFi",img:U+"photo-1505693416388-ac5ce068fe85"+Q},
+ {nama:"Nyaman Putri",label:"putri",harga:800000,fasilitas:"AC, Lemari, WiFi",img:U+"photo-1560448075-bb485b067938"+Q},
+ {nama:"Nyaman Putra",label:"putra",harga:800000,fasilitas:"AC, Lemari, WiFi",img:U+"photo-1560448075-bb485b067938"+Q},
+ {nama:"Premium Putri",label:"putri",harga:1200000,fasilitas:"AC, TV, KM Dalam, WiFi",img:U+"photo-1560185007-c5ca9d2c014d"+Q,badge:"best"},
+ {nama:"Premium Putra",label:"putra",harga:1200000,fasilitas:"AC, TV, KM Dalam, WiFi",img:U+"photo-1560185007-c5ca9d2c014d"+Q},
+ {nama:"Sultan Putri",label:"putri",harga:1500000,fasilitas:"AC, TV, KM Dalam, WiFi, Dapur, Kulkas",img:U+"photo-1560448204-603b3fc33ddc"+Q,badge:"laris"},
+ {nama:"Sultan Putra",label:"putra",harga:1500000,fasilitas:"AC, TV, KM Dalam, WiFi, Dapur, Kulkas",img:U+"photo-1560448204-603b3fc33ddc"+Q}
+];
+const cariPaket = nama => paket.find(p => p.nama === nama) || paket[0];
+const labelTag = l => `<span class="tag ${l}">${l==="putri"?"♀ Putri":"♂ Putra"}</span>`;
+const badgeTag = b => b==="best" ? '<span class="tag best">⭐ Best</span>' : b==="laris" ? '<span class="tag laris">🔥 Terlaris</span>' : "";
+
+// ================= STORAGE (CRUD) =================
+const KEY = "maison_bookings";
+const DB = {
+  semua(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } },
+  simpan(list){ localStorage.setItem(KEY, JSON.stringify(list)); },
+  tambah(b){ const l = DB.semua(); b.id = l.reduce((m,x)=>Math.max(m,x.id),0)+1; l.push(b); DB.simpan(l); return b; },   // CREATE
+  ubah(b){ DB.simpan(DB.semua().map(x => x.id===b.id ? b : x)); },                                                     // UPDATE
+  hapus(id){ DB.simpan(DB.semua().filter(x => x.id!==id)); },                                                          // DELETE
+  pulihkan(b){ const l = DB.semua(); l.push(b); DB.simpan(l); }
+};
+
+// ================= LOGIN =================
+function login(){
+  const nama = $("user").value.trim();
+  if(!nama || !$("pass").value){ toast("Isi nama & password dulu ya!"); return; }
+  localStorage.setItem("user", nama);
+  showMain();
+}
+function showMain(){
+  $("loginPage").classList.add("hidden");
+  $("main").classList.remove("hidden");
+  $("halo").textContent = "Halo, " + localStorage.getItem("user") + " 👋";
+  tampilKamar(); tampilBooking();
+}
+async function logout(){
+  if(!await konfirmasi("Logout","Yakin ingin keluar dari akun?","Logout")) return;
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+// ================= TAB =================
+function pindahTab(t){
+  $("tabKamar").classList.toggle("hidden", t!=="kamar");
+  $("tabBooking").classList.toggle("hidden", t!=="booking");
+  $("navKamar").classList.toggle("on", t==="kamar");
+  $("navBooking").classList.toggle("on", t==="booking");
+  if(t==="booking") tampilBooking();
+  window.scrollTo(0,0);
+}
+
+// ================= KATALOG =================
+let filter = "semua";
+function setFilter(el){
+  document.querySelectorAll(".chips .chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on"); filter = el.dataset.f; tampilKamar();
+}
+function tampilKamar(){
+  const q = $("cari").value.toLowerCase();
+  const hasil = paket.map((p,i)=>({...p,i})).filter(p =>
+    (filter==="semua" || p.label===filter) &&
+    (p.nama.toLowerCase().includes(q) || p.fasilitas.toLowerCase().includes(q)));
+  $("jumlahKamar").textContent = hasil.length + " kamar";
+  $("paketList").innerHTML = hasil.length ? hasil.map(p => `
+    <div class="card" onclick="detail(${p.i})">
+      <div class="card-img" style="background-image:url('${p.img}')">
+        <div class="tags">${labelTag(p.label)}${badgeTag(p.badge)}</div>
+      </div>
+      <div class="card-body">
+        <h3>${p.nama}</h3>
+        <div class="fas">${p.fasilitas.split(", ").map(f=>`<span>${IKON[f]||"✔"} ${f}</span>`).join("")}</div>
+        <div class="price-row"><span class="price">${rupiah(p.harga)}</span><span class="per">/bulan</span><span class="arrow">→</span></div>
+      </div>
+    </div>`).join("") : `<div class="empty">Kamar tidak ditemukan 😕</div>`;
+}
+
+// ================= DETAIL =================
+function detail(i){
+  const p = paket[i];
+  $("pageHost").innerHTML = `
+  <div class="page"><div class="page-inner">
+    <div class="detail-img" style="background-image:url('${p.img}')"><button class="back" onclick="tutupPage()">←</button></div>
+    <div class="content">
+      <div style="display:flex;gap:6px">${labelTag(p.label)}${badgeTag(p.badge)}</div>
+      <h1 style="font-size:28px;margin-top:12px">${p.nama}</h1>
+      <div style="color:var(--coklat-muda);margin-top:4px">📍 Maison Kost, dekat kampus</div>
+      <h3 style="margin-top:22px;font-size:18px">Fasilitas</h3>
+      <div class="fas-grid">${p.fasilitas.split(", ").map(f=>`<div class="fas-item"><span>${IKON[f]||"✔"}</span>${f}</div>`).join("")}</div>
+      <h3 style="font-size:18px">Tentang kamar</h3>
+      <p style="line-height:1.7;margin-top:8px">Kamar ${p.label} tipe ${p.nama.split(" ")[0]} dengan fasilitas ${p.fasilitas}. Lingkungan aman, bersih, listrik sudah termasuk, dan akses 24 jam.</p>
+    </div>
+  </div>
+  <div class="bottom-bar"><div class="in">
+    <div><small>Harga</small><span class="price">${rupiah(p.harga)}/bln</span></div>
+    <button class="btn" onclick="bukaForm('${p.nama}')">📅 Booking Sekarang</button>
+  </div></div></div>`;
+}
+function tutupPage(){ $("pageHost").innerHTML = ""; }
+
+// ================= FORM (CREATE & UPDATE) =================
+let F = {};
+function bukaForm(namaPaket, editId){
+  const e = editId ? DB.semua().find(b=>b.id===editId) : null;
+  F = e ? {...e, bank: e.metode==="Transfer Bank"?e.detailMetode:"BCA", ewallet: e.metode==="E-Wallet"?e.detailMetode:"OVO"}
+        : {paket: namaPaket || paket[0].nama, lama:1, metode:"", bank:"BCA", ewallet:"OVO", nama:"", hp:"", tanggal:"", catatan:""};
+  $("pageHost").innerHTML = `
+  <div class="page"><div class="page-inner">
+    <div class="page-head"><button class="back" onclick="tutupPage()">←</button><h2>${e?"Edit Booking":"Data Booking"}</h2></div>
+    <div class="content" style="padding-top:4px">
+      <div class="ringkas" id="ringkas"></div>
+
+      <label class="l">Paket Kamar</label>
+      <select id="fPaket" onchange="F.paket=this.value;renderForm()">
+        ${paket.map(p=>`<option ${p.nama===F.paket?"selected":""} value="${p.nama}">${p.nama} • ${rupiah(p.harga)}</option>`).join("")}
+      </select>
+
+      <label class="l">Nama Penyewa</label>
+      <input id="fNama" placeholder="Masukkan nama lengkap" value="${esc(F.nama)}">
+      <div class="err" id="eNama"></div>
+
+      <label class="l">No. HP / WhatsApp</label>
+      <input id="fHp" type="tel" placeholder="08xxxxxxxxxx" value="${esc(F.hp)}">
+      <div class="err" id="eHp"></div>
+
+      <label class="l">Tanggal Masuk</label>
+      <input id="fTanggal" type="date" value="${F.tanggal}">
+      <div class="err" id="eTanggal"></div>
+
+      <label class="l">Lama Sewa</label>
+      <div class="stepper"><b id="lamaTxt"></b>
+        <button id="minus" onclick="F.lama--;renderForm()">−</button>
+        <button id="plus" onclick="F.lama++;renderForm()">+</button>
+      </div>
+
+      <label class="l">Metode Pembayaran</label>
+      <div class="metode">
+        <button class="pay" data-m="Transfer Bank" onclick="F.metode=this.dataset.m;renderForm()"><span>🏦</span>Transfer Bank</button>
+        <button class="pay" data-m="E-Wallet" onclick="F.metode=this.dataset.m;renderForm()"><span>📱</span>E-Wallet</button>
+        <button class="pay" data-m="Cash" onclick="F.metode=this.dataset.m;renderForm()"><span>💵</span>Cash</button>
+      </div>
+      <div class="sub" id="subMetode"></div>
+      <div class="err" id="eMetode"></div>
+
+      <label class="l">Catatan (opsional)</label>
+      <textarea id="fCatatan" rows="3" placeholder="Contoh: minta kamar lantai 1">${esc(F.catatan)}</textarea>
+    </div>
+  </div>
+  <div class="bottom-bar"><div class="in">
+    <div><small>Total</small><span class="price" id="totalTxt"></span></div>
+    <button class="btn" onclick="simpan(${e?e.id:0})">${e?"Simpan Perubahan":"Bayar"}</button>
+  </div></div></div>`;
+  renderForm();
+}
+function renderForm(){
+  const p = cariPaket(F.paket);
+  $("ringkas").innerHTML = `<div class="th" style="background-image:url('${p.img}')"></div>
+    <div style="flex:1"><h3 style="font-size:17px">${p.nama}</h3><div class="price" style="font-size:14px;margin-top:4px">${rupiah(p.harga)} /bulan</div></div>${labelTag(p.label)}`;
+  $("lamaTxt").textContent = "⏳ " + F.lama + " bulan";
+  $("minus").disabled = F.lama<=1; $("plus").disabled = F.lama>=12;
+  document.querySelectorAll(".pay").forEach(b=>b.classList.toggle("on", b.dataset.m===F.metode));
+  const opsi = F.metode==="Transfer Bank" ? ["BCA","BRI","Mandiri"] : F.metode==="E-Wallet" ? ["OVO","Dana","GoPay"] : [];
+  const kunci = F.metode==="Transfer Bank" ? "bank" : "ewallet";
+  $("subMetode").innerHTML = opsi.map(o=>`<button class="chip ${F[kunci]===o?"on":""}" onclick="F['${kunci}']='${o}';renderForm()">${o}</button>`).join("");
+  $("totalTxt").textContent = rupiah(p.harga * F.lama);
+}
+function simpan(editId){
+  const nama = $("fNama").value.trim(), hp = $("fHp").value.trim(), tanggal = $("fTanggal").value;
+  let ok = true;
+  const set = (id,msg)=>{ $(id).textContent = msg; if(msg) ok = false; };
+  set("eNama", nama ? "" : "Nama wajib diisi");
+  set("eHp", hp.replace(/\D/g,"").length>=10 ? "" : "Nomor HP minimal 10 digit");
+  set("eTanggal", tanggal ? "" : "Pilih tanggal masuk");
+  set("eMetode", F.metode ? "" : "Pilih metode pembayaran");
+  if(!ok) return;
+
+  const p = cariPaket(F.paket);
+  const b = {
+    id: editId || 0, nama, hp, paket: p.nama, harga: p.harga, lama: F.lama, tanggal,
+    metode: F.metode,
+    detailMetode: F.metode==="Transfer Bank" ? F.bank : F.metode==="E-Wallet" ? F.ewallet : "",
+    catatan: $("fCatatan").value.trim(),
+    dibuat: editId ? F.dibuat : new Date().toISOString()
+  };
+
+  if(editId){
+    DB.ubah(b); tutupPage(); pindahTab("booking"); toast("Booking berhasil diperbarui ✏️");
+  } else {
+    DB.tambah(b); tutupPage(); pindahTab("booking");
+    bukaModal(`<div class="modal"><div class="ok-ic">✓</div><h2>Pembayaran Berhasil</h2>${struk(b)}
+      <button class="btn" onclick="tutupModal()">Lihat Booking Saya</button></div>`);
+  }
+}
+
+// ================= STRUK =================
+function struk(b){
+  const r = (k,v,c="") => `<div class="${c}"><span>${k}</span><span>${v}</span></div>`;
+  return `<div class="struk">
+    ${r("No. Booking","#MK"+String(b.id).padStart(4,"0"))}
+    ${r("Nama",esc(b.nama))}${r("No. HP",esc(b.hp))}${r("Paket",b.paket)}
+    ${r("Tanggal Masuk",tgl(b.tanggal))}${r("Lama Sewa",b.lama+" bulan")}
+    ${r("Metode", b.detailMetode ? b.metode+" • "+b.detailMetode : b.metode)}
+    ${b.catatan ? r("Catatan",esc(b.catatan)) : ""}
+    <hr>${r("Total",rupiah(b.harga*b.lama),"t")}</div>`;
+}
+
+// ================= BOOKING SAYA (READ) =================
+function tampilBooking(){
+  const list = DB.semua().sort((a,b)=>b.dibuat.localeCompare(a.dibuat));
+  $("badge").textContent = list.length;
+  $("badge").classList.toggle("hidden", !list.length);
+  if(!list.length){
+    $("bookingWrap").innerHTML = `<div class="empty"><div class="big">🧾</div>
+      <h2 style="font-size:20px;margin:10px 0 4px">Belum ada booking</h2>Yuk pilih kamar impianmu dulu<br><br>
+      <button class="chip" onclick="pindahTab('kamar')">🔍 Cari Kamar</button></div>`;
+    return;
+  }
+  const total = list.reduce((s,b)=>s+b.harga*b.lama,0);
+  const ik = m => m==="Transfer Bank"?"🏦":m==="E-Wallet"?"📱":"💵";
+  $("bookingWrap").innerHTML = `
+    <div class="summary"><div><small>Total booking</small><span class="serif">${list.length} kamar</span></div>
+      <div style="text-align:right"><small>Total pembayaran</small><b>${rupiah(total)}</b></div></div>
+    <div class="list" style="gap:12px">${list.map(b=>{ const p = cariPaket(b.paket); return `
+      <div class="bk" onclick="lihat(${b.id})">
+        <div class="th" style="background-image:url('${p.img}')"></div>
+        <div class="info">
+          <div class="nm">${esc(b.nama)}</div>
+          <div class="row"><span class="pk">${b.paket}</span>${labelTag(p.label)}</div>
+          <div class="row">📅 ${tgl(b.tanggal)} • ${b.lama} bln</div>
+          <div class="row">${ik(b.metode)} ${b.detailMetode||b.metode}<span class="tot">${rupiah(b.harga*b.lama)}</span></div>
+          <div class="dibuat">Dibuat ${tglJam(b.dibuat)}</div>
+        </div>
+        <button class="kebab" onclick="event.stopPropagation();menu(this,${b.id})">⋮</button>
+      </div>`;}).join("")}</div>`;
+}
+
+function menu(btn,id){
+  document.querySelectorAll(".menu").forEach(m=>m.remove());
+  const m = document.createElement("div");
+  m.className = "menu";
+  m.innerHTML = `<button onclick="event.stopPropagation();bukaForm(null,${id})">✏️ Edit</button>
+                 <button class="del" onclick="event.stopPropagation();hapus(${id})">🗑️ Hapus</button>`;
+  btn.parentElement.appendChild(m);
+}
+document.addEventListener("click", ()=>document.querySelectorAll(".menu").forEach(m=>m.remove()));
+
+function lihat(id){
+  const b = DB.semua().find(x=>x.id===id);
+  bukaModal(`<div class="modal"><div class="handle"></div>
+    <div class="sheet-img" style="background-image:url('${cariPaket(b.paket).img}')"></div>
+    <h2>Detail Booking</h2>${struk(b)}
+    <div class="row-btn">
+      <button class="btn btn-outline" onclick="tutupModal();hapus(${id})">🗑️ Hapus</button>
+      <button class="btn" onclick="tutupModal();bukaForm(null,${id})">✏️ Edit</button>
+    </div></div>`, true);
+}
+
+// ================= DELETE =================
+async function hapus(id){
+  document.querySelectorAll(".menu").forEach(m=>m.remove());
+  const b = DB.semua().find(x=>x.id===id);
+  if(!await konfirmasi("Hapus booking?", `Booking "${b.paket}" atas nama ${esc(b.nama)} akan dihapus.`, "Hapus", true)) return;
+  DB.hapus(id); tampilBooking();
+  toast("Booking dihapus 🗑️", "BATAL", ()=>{ DB.pulihkan(b); tampilBooking(); });
+}
+
+// ================= MODAL, KONFIRMASI, TOAST =================
+function bukaModal(html, sheet=false){
+  $("modalHost").innerHTML = `<div class="overlay ${sheet?"sheet":""}" onclick="if(event.target===this)tutupModal()">${html}</div>`;
+}
+function tutupModal(){ $("modalHost").innerHTML = ""; }
+function konfirmasi(judul, isi, ya, bahaya=false){
+  return new Promise(res=>{
+    window._jawab = v => { tutupModal(); res(v); };
+    bukaModal(`<div class="modal" style="text-align:left"><h2 style="font-size:20px">${judul}</h2>
+      <p style="color:#555;margin:10px 0 20px">${isi}</p>
+      <div class="row-btn"><button class="btn" style="background:#eee;color:#333" onclick="_jawab(false)">Batal</button>
+      <button class="btn" style="${bahaya?"background:var(--merah)":""}" onclick="_jawab(true)">${ya}</button></div></div>`);
+  });
+}
+let toastTimer;
+function toast(msg, aksi, fn){
+  document.querySelectorAll(".toast").forEach(t=>t.remove());
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = `<span>${msg}</span>`;
+  if(aksi){ const b = document.createElement("button"); b.textContent = aksi; b.onclick = ()=>{ fn(); t.remove(); }; t.appendChild(b); }
+  document.body.appendChild(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.remove(), 4000);
+}
+
+// ================= START =================
+if(localStorage.getItem("user")) showMain();
+</script>
+</body>
+</html>
