@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'main_shell.dart';
+import 'product_form_screen.dart';
 import 'product_list_screen.dart';
 
 class _Cat {
@@ -38,6 +39,12 @@ class CategoriesScreen extends StatelessWidget {
         leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
         title: const Text('Categories'),
         actions: [
+          IconButton(
+            tooltip: 'Tambah Produk',
+            icon: const Icon(Icons.add_box_outlined),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const ProductFormScreen())),
+          ),
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.push(

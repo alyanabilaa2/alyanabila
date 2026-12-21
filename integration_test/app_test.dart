@@ -67,6 +67,9 @@ void main() {
     await tapIt(t, find.text('Adidas'));
     await shot(t, 'home_filter_adidas');
     await tapIt(t, find.text('All'));
+    await shot(t, 'home_after_all');
+    await t.fling(find.byType(CustomScrollView).first, const Offset(0, 1500), 3000);
+    await settle(t);
 
     // ---------- SEARCH ----------
     await tapIt(t, find.text('Search for sneakers, brands...'));

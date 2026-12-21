@@ -7,7 +7,6 @@ import '../widgets.dart';
 import 'main_shell.dart';
 import 'notifications_screen.dart';
 import 'product_detail_screen.dart';
-import 'product_form_screen.dart';
 import 'product_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,16 +30,6 @@ class _HomeScreenState extends State<HomeScreen> {
             brand: _brand, trendingOnly: _brand == null, sort: SortMode.newest);
         final newest = app.query(sort: SortMode.newest).take(6).toList();
         return Scaffold(
-          floatingActionButton: FloatingActionButton(
-            heroTag: 'fab-home',
-            backgroundColor: AppColors.black,
-            foregroundColor: Colors.white,
-            shape: const CircleBorder(),
-            tooltip: 'Tambah Produk',
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const ProductFormScreen())),
-            child: const Icon(Icons.add),
-          ),
           body: SafeArea(
             bottom: false,
             child: RefreshIndicator(
