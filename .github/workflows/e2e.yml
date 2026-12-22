@@ -1,13 +1,8 @@
 name: E2E Test (Android Emulator)
 
+# Manual saja: tes ini menulis data ke Supabase asli.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'app/**'
-      - '*.html'
-      - 'README.md'
 
 permissions:
   contents: write
