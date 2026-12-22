@@ -78,7 +78,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
   @override
   void initState() {
     super.initState();
-    app.loadMessages();
+    // Setelah frame pertama, supaya tidak memicu rebuild saat layar dibangun.
+    WidgetsBinding.instance.addPostFrameCallback((_) => app.loadMessages());
   }
 
   @override
@@ -184,7 +185,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    app.loadMessages().then((_) => app.markThreadRead(widget.thread));
+    WidgetsBinding.instance.addPostFrameCallback((_) => app
+        .loadMessages()
+        .then((_) => app.markThreadRead(widget.thread)));
   }
 
   @override

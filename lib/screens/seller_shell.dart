@@ -161,13 +161,14 @@ class SellerDashboard extends StatelessWidget {
       builder: (context, _) {
         final active =
             app.orders.where((o) => o.status != 'Dibatalkan').toList();
-        final revenue = active
+        final done = active
             .where((o) => o.status == 'Selesai' || o.status == 'Dikirim')
-            .fold<double>(0, (a, b) => a + b.total);
+            .toList();
+        final revenue = done.fold<double>(0, (a, b) => a + b.total);
         final pending =
             app.orders.where((o) => o.status == 'Diproses').length;
         final today = active.where((o) => _today(o.createdAt)).length;
-        final sold = active.fold<int>(0, (a, b) => a + b.itemCount);
+        final sold = done.fold<int>(0, (a, b) => a + b.itemCount);
         final lowStock = app.products.where((p) => p.stock <= 5).toList()
           ..sort((a, b) => a.stock.compareTo(b.stock));
         final recent = app.orders.take(5).toList();

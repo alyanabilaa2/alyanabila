@@ -13,6 +13,7 @@ import 'manage_products_screen.dart';
 import 'notifications_screen.dart';
 import 'onboarding_screen.dart';
 import 'orders_screen.dart';
+import 'seller_shell.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -271,8 +272,11 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     stat('${app.orders.length}', 'Pesanan',
                         () => push(const OrdersScreen())),
-                    stat('${app.favorites.length}', 'Favorit',
-                        () => shellTab.value = 2),
+                    app.isSeller
+                        ? stat('${app.threads.length}', 'Chat',
+                            () => sellerTab.value = 3)
+                        : stat('${app.favorites.length}', 'Favorit',
+                            () => shellTab.value = 2),
                     app.isSeller
                         ? stat('${app.products.length}', 'Produk',
                             () => push(const ManageProductsScreen()))
@@ -282,10 +286,11 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Padding(
-                padding: EdgeInsets.only(left: 4, bottom: 4, top: 6),
-                child: Text('Belanja',
-                    style: TextStyle(color: AppColors.sub, fontSize: 12.5)),
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4, top: 6),
+                child: Text(app.isSeller ? 'Aktivitas' : 'Belanja',
+                    style: const TextStyle(
+                        color: AppColors.sub, fontSize: 12.5)),
               ),
               if (!app.isSeller)
                 tile(Icons.receipt_long_outlined, 'Pesanan Saya',
