@@ -90,6 +90,10 @@ jobs:
             })());
           });
           SW
+          # Versi di nama file supaya cache browser tidak memakai versi lama.
+          V=${{ github.run_number }}
+          sed -i "s#\"mainJsPath\":\"main.dart.js\"#\"mainJsPath\":\"main.dart.js?v=$V\"#" build/web/flutter_bootstrap.js
+          sed -i "s#flutter_bootstrap.js\"#flutter_bootstrap.js?v=$V\"#g" build/web/index.html
 
       - name: Publish web build to /app (GitHub Pages)
         run: |
