@@ -363,8 +363,8 @@ class ProfileScreen extends StatelessWidget {
                 if (context.mounted) toast(context, 'Data lokal diatur ulang');
               }, color: AppColors.danger),
               const SizedBox(height: 20),
-              const Center(
-                child: Text('Atlete Trend v1.0.0 • Flutter + Supabase + SQLite',
+              Center(
+                child: Text('Atlete Trend v1.0.${const String.fromEnvironment('BUILD', defaultValue: '0')} • Flutter + Supabase + SQLite',
                     style: TextStyle(color: AppColors.muted, fontSize: 11.5)),
               ),
             ],

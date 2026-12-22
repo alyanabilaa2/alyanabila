@@ -51,7 +51,7 @@ jobs:
         run: flutter test
 
       - name: Build APK (release)
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=BUILD=${{ github.run_number }}
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk AtleteTrend.apk
@@ -75,7 +75,21 @@ jobs:
           make_latest: true
 
       - name: Build Web
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/app/"
+        run: |
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/app/" --dart-define=BUILD=${{ github.run_number }}
+          # Matikan cache service worker agar browser selalu memuat versi terbaru.
+          cat > build/web/flutter_service_worker.js <<'SW'
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (event) => {
+            event.waitUntil((async () => {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+              await self.registration.unregister();
+              const clients = await self.clients.matchAll({ type: 'window' });
+              clients.forEach((c) => c.navigate(c.url));
+            })());
+          });
+          SW
 
       - name: Publish web build to /app (GitHub Pages)
         run: |
