@@ -727,6 +727,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Hapus satu pesan milik sendiri (hilang untuk kedua pihak).
+  Future<String?> deleteMessage(ChatMessage m) async {
+    if (!cloud.ready) return 'Butuh koneksi internet';
+    try {
+      await cloud.deleteMessage(m.id);
+      await loadMessages();
+      return null;
+    } catch (_) {
+      return 'Gagal menghapus pesan';
+    }
+  }
+
+  /// Hapus seluruh chat di sisi sendiri.
+  Future<String?> deleteThread(String thread) async {
+    if (!cloud.ready) return 'Butuh koneksi internet';
+    try {
+      await cloud.hideThread(thread, asSeller: isSeller);
+      await loadMessages();
+      return null;
+    } catch (_) {
+      return 'Gagal menghapus chat';
+    }
+  }
+
   Future<void> markThreadRead(String thread) async {
     if (!cloud.ready) return;
     final has = isSeller

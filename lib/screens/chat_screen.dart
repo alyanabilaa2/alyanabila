@@ -16,6 +16,19 @@ String _time(int ms) {
   return '${d.day}/${d.month} $hm';
 }
 
+/// Konfirmasi lalu hapus seluruh chat di sisi pengguna ini.
+Future<bool> confirmDeleteThread(
+    BuildContext context, String thread, String name) async {
+  final ok = await confirmDialog(context,
+      title: 'Hapus chat?',
+      message:
+          'Semua pesan dengan $name akan dihapus dari akunmu. $name masih bisa melihatnya.');
+  if (!ok) return false;
+  final err = await app.deleteThread(thread);
+  if (context.mounted) toast(context, err ?? 'Chat dihapus');
+  return err == null;
+}
+
 /// Buka chat sesuai peran: pembeli langsung ke penjual, penjual ke daftar pesan.
 void openChat(BuildContext context, {String? draft}) {
   Navigator.push(
@@ -109,9 +122,25 @@ class _ChatListScreenState extends State<ChatListScreen> {
               separatorBuilder: (_, __) => const Divider(indent: 76, height: 1),
               itemBuilder: (c, i) {
                 final t = list[i];
-                return ListTile(
+                return Dismissible(
+                  key: ValueKey('chat-${t.thread}-${t.last.id}'),
+                  direction: DismissDirection.endToStart,
+                  confirmDismiss: (_) async {
+                    await confirmDeleteThread(context, t.thread, t.buyerName);
+                    return false; // daftar diperbarui dari data terbaru
+                  },
+                  background: Container(
+                    color: AppColors.danger,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 24),
+                    child:
+                        const Icon(Icons.delete_outline, color: Colors.white),
+                  ),
+                  child: ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  onLongPress: () =>
+                      confirmDeleteThread(context, t.thread, t.buyerName),
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -155,6 +184,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                   color: Colors.white, fontSize: 11)),
                         ),
                     ],
+                  ),
                   ),
                 );
               },
@@ -207,6 +237,15 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  Future<void> _deleteOne(ChatMessage m) async {
+    final ok = await confirmDialog(context,
+        title: 'Hapus pesan?',
+        message: 'Pesan ini akan dihapus untuk kamu dan lawan bicara.');
+    if (!ok) return;
+    final err = await app.deleteMessage(m);
+    if (mounted) toast(context, err ?? 'Pesan dihapus');
+  }
+
   Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty || _sending) return;
@@ -228,6 +267,22 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
+        actions: [
+          IconButton(
+            tooltip: 'Hapus Chat',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () async {
+              if (app.threadMessages(widget.thread).isEmpty) {
+                toast(context, 'Belum ada pesan untuk dihapus');
+                return;
+              }
+              final nav = Navigator.of(context);
+              final ok = await confirmDeleteThread(context, widget.thread,
+                  app.isSeller ? (widget.title ?? 'pembeli') : 'penjual');
+              if (ok && app.isSeller && mounted) nav.pop();
+            },
+          ),
+        ],
         titleSpacing: 0,
         centerTitle: false,
         title: Row(
@@ -293,7 +348,10 @@ class _ChatScreenState extends State<ChatScreen> {
                   itemBuilder: (c, i) {
                     final m = msgs[i];
                     final mine = (m.sender == 'penjual') == seller;
-                    return _Bubble(m: m, mine: mine);
+                    return GestureDetector(
+                      onLongPress: mine ? () => _deleteOne(m) : null,
+                      child: _Bubble(m: m, mine: mine),
+                    );
                   },
                 );
               },

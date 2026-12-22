@@ -102,8 +102,11 @@ class CloudService {
 
   // ---------------- CHAT ----------------
   Future<List<Map<String, dynamic>>> fetchMessages(String? thread) async {
+    // thread null = penjual. Chat yang dihapus di sisi sendiri tidak diambil.
     final base = _c.from('messages').select();
-    final res = await (thread == null ? base : base.eq('thread', thread))
+    final res = await (thread == null
+            ? base.eq('deleted_by_seller', false)
+            : base.eq('thread', thread).eq('deleted_by_buyer', false))
         .order('id', ascending: true)
         .limit(1000);
     return res.map((e) => Map<String, dynamic>.from(e)).toList();
@@ -111,6 +114,18 @@ class CloudService {
 
   Future<void> sendMessage(Map<String, dynamic> row) async {
     await _c.from('messages').insert(row);
+  }
+
+  /// Hapus satu pesan (untuk kedua pihak).
+  Future<void> deleteMessage(int id) async {
+    await _c.from('messages').delete().eq('id', id);
+  }
+
+  /// Hapus seluruh chat, hanya di sisi yang menghapus.
+  Future<void> hideThread(String thread, {required bool asSeller}) async {
+    await _c.from('messages').update({
+      asSeller ? 'deleted_by_seller' : 'deleted_by_buyer': true,
+    }).eq('thread', thread);
   }
 
   Future<void> markRead(String thread, {required bool asSeller}) async {

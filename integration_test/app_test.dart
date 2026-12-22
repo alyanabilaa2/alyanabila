@@ -265,6 +265,22 @@ void main() {
     await pumpUntil(t, find.text('Halo kak, stok Samba ukuran 42 ada?'),
         seconds: 20);
     await shot(t, 'buyer_chat');
+    // Hapus satu pesan (tahan), lalu hapus seluruh chat.
+    final msg = find.text('Halo kak, stok Samba ukuran 42 ada?');
+    await t.longPress(msg.last);
+    await settle(t);
+    await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
+    await settle(t, 3000);
+    expect(msg, findsNothing);
+    await t.enterText(find.byType(TextField).last, 'Pesan kedua');
+    await settle(t);
+    await tapIt(t, find.byIcon(Icons.send_rounded));
+    await pumpUntil(t, find.text('Pesan kedua'), seconds: 20);
+    await settle(t, 2000);
+    await tapIt(t, find.byTooltip('Hapus Chat'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
+    await pumpUntil(t, find.text('Mulai percakapan'), seconds: 20);
+    await shot(t, 'chat_deleted');
     await back(t);
     await tapIt(t, find.text('Adidas Samba'));
     await pumpUntil(t, find.text('Tambah ke Keranjang'));
