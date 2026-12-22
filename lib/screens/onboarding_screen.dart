@@ -46,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     Navigator.of(context).pushReplacement(MaterialPageRoute(
         builder: (_) =>
-            app.loggedIn ? const MainShell() : const LoginScreen()));
+            app.loggedIn ? homeShell() : const LoginScreen()));
   }
 
   @override

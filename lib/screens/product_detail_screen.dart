@@ -473,7 +473,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     color: Colors.white,
                     border: Border(top: BorderSide(color: Color(0xFFF0F0F0))),
                   ),
-                  child: Row(
+                  child: app.isSeller
+                      ? BlackButton(
+                          label: 'Ubah Produk & Stok (Stok: ${p.stock})',
+                          icon: Icons.edit_outlined,
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      ProductFormScreen(product: p))),
+                        )
+                      : Row(
                     children: [
                       QtyStepper(
                         value: _qty,

@@ -143,7 +143,7 @@ class _SplashScreenState extends State<SplashScreen> {
         pageBuilder: (_, __, ___) =>
             !app.onboarded
             ? const OnboardingScreen()
-            : (app.loggedIn ? const MainShell() : const LoginScreen()),
+            : (app.loggedIn ? homeShell() : const LoginScreen()),
         transitionsBuilder: (_, a, __, c) =>
             FadeTransition(opacity: a, child: c),
       ));

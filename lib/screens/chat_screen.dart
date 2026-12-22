@@ -68,7 +68,8 @@ class ChatIconButton extends StatelessWidget {
 
 // ============================ DAFTAR PESAN (PENJUAL) ============================
 class ChatListScreen extends StatefulWidget {
-  const ChatListScreen({super.key});
+  final bool embedded;
+  const ChatListScreen({super.key, this.embedded = false});
   @override
   State<ChatListScreen> createState() => _ChatListScreenState();
 }
@@ -84,7 +85,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: const BackChevron(), title: const Text('Pesan Pembeli')),
+          automaticallyImplyLeading: false,
+          leading: widget.embedded ? null : const BackChevron(),
+          title: const Text('Pesan Pembeli')),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {

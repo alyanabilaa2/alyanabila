@@ -16,7 +16,8 @@ Color statusColor(String s) => switch (s) {
     };
 
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key});
+  final bool embedded;
+  const OrdersScreen({super.key, this.embedded = false});
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
@@ -196,7 +197,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: const BackChevron(),
+          automaticallyImplyLeading: false,
+          leading: widget.embedded ? null : const BackChevron(),
           title: Text(app.isSeller ? 'Pesanan Masuk' : 'Pesanan Saya')),
       body: ListenableBuilder(
         listenable: app,

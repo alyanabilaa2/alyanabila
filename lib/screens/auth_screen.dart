@@ -5,6 +5,10 @@ import '../data/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'main_shell.dart';
+import 'seller_shell.dart';
+
+/// Halaman utama sesuai peran: panel penjual atau toko pembeli.
+Widget homeShell() => app.isSeller ? const SellerShell() : const MainShell();
 
 /// true bila pengguna diminta masuk saat checkout.
 bool pendingCheckout = false;
@@ -76,7 +80,7 @@ void goHome(BuildContext context) {
   shellTab.value = pendingCheckout ? 3 : 0;
   pendingCheckout = false;
   Navigator.of(context).pushAndRemoveUntil(
-    MaterialPageRoute(builder: (_) => const MainShell()),
+    MaterialPageRoute(builder: (_) => homeShell()),
     (_) => false,
   );
 }

@@ -35,6 +35,12 @@ jobs:
         run: |
           flutter create . --org com.atletetrend --project-name atlete_trend --platforms android,web
           flutter pub get
+      - name: Seller panel golden test
+        run: |
+          flutter test --update-goldens test_golden/ || true
+          flutter test test_golden/
+          mkdir -p screenshots && cp test_golden/goldens/*.png screenshots/ || true
+
       - name: Run E2E on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:

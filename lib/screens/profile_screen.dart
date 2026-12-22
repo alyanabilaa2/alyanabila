@@ -158,7 +158,10 @@ class ProfileScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            leading: BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
+            automaticallyImplyLeading: false,
+            leading: app.isSeller
+                ? null
+                : BackChevron(onTap: () => MainShell.of(context)?.goTab(0)),
             title: const Text('Profil'),
             actions: [
               IconButton(

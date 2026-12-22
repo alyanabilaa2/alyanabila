@@ -10,7 +10,9 @@ import 'product_form_screen.dart';
 /// Halaman admin: daftar semua produk (READ), tambah (CREATE),
 /// edit (UPDATE), dan hapus (DELETE).
 class ManageProductsScreen extends StatefulWidget {
-  const ManageProductsScreen({super.key});
+  /// true bila ditampilkan sebagai tab di panel penjual (tanpa tombol kembali).
+  final bool embedded;
+  const ManageProductsScreen({super.key, this.embedded = false});
   @override
   State<ManageProductsScreen> createState() => _ManageProductsScreenState();
 }
@@ -40,7 +42,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: const BackChevron(), title: const Text('Kelola Produk')),
+          automaticallyImplyLeading: false,
+          leading: widget.embedded ? null : const BackChevron(),
+          title: const Text('Kelola Produk')),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab-manage',
         backgroundColor: AppColors.black,
