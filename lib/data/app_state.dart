@@ -848,6 +848,29 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  String get avatarUrl => (session?['avatar'] ?? '').toString();
+
+  /// Ganti foto profil; [bytes] null = hapus foto.
+  Future<String?> changeAvatar(Uint8List? bytes) async {
+    final token = session?['token'];
+    if (token is! String) return 'Masuk ke akunmu dulu untuk mengganti foto';
+    if (!cloud.ready) return 'Butuh koneksi internet';
+    try {
+      final url =
+          bytes == null ? '' : await cloud.uploadImage(bytes, folder: 'avatars');
+      final u = await cloud.callUser(
+          'update_user_avatar', {'p_token': token, 'p_avatar': url});
+      session = {...?session, ...u};
+      await prefs.setString('session', jsonEncode(session));
+      notifyListeners();
+      return null;
+    } on CloudError catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Gagal mengunggah foto. Coba lagi.';
+    }
+  }
+
   /// Masuk ke akun demo penjual (untuk penguji), tanpa password.
   Future<String?> loginDemoSeller() async {
     if (!cloud.ready) return 'Tidak terhubung ke server. Periksa internet kamu.';

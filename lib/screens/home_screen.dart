@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../avatar.dart';
 import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -125,8 +126,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _header(BuildContext context) {
-    final initial =
-        app.userName.isNotEmpty ? app.userName[0].toUpperCase() : 'A';
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 14, 8),
       child: Row(
@@ -160,22 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 4),
           GestureDetector(
             onTap: () => MainShell.of(context)?.goTab(4),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                    colors: [Color(0xFF3A3A3A), Color(0xFF111111)]),
-                border: Border.all(color: const Color(0xFFE5E5E5), width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Text(initial,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16)),
-            ),
+            child: UserAvatar(key: ValueKey(app.avatarUrl), size: 40),
           ),
         ],
       ),

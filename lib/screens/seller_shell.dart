@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../avatar.dart';
 import '../data/app_state.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -209,7 +210,11 @@ class SellerDashboard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const AtLogo(size: 30, showName: false),
+                      GestureDetector(
+                        onTap: () => sellerTab.value = 4,
+                        child:
+                            UserAvatar(key: ValueKey(app.avatarUrl), size: 44),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 18),

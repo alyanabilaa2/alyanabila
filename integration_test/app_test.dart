@@ -1,8 +1,10 @@
 // Tes end-to-end: menekan semua fitur utama seperti pengguna asli
 // dan menyimpan screenshot setiap langkah.
+import 'package:atlete_trend/data/app_state.dart';
 import 'package:atlete_trend/main.dart' as entry;
 import 'package:atlete_trend/widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -209,6 +211,19 @@ void main() {
     await tab(t, 'Profil');
     await pumpUntil(t, find.text('Notifikasi'));
     await shot(t, 'profile_buyer');
+    // Foto profil: unggah ke Supabase, tampil, lalu hapus lewat menu.
+    final foto = await rootBundle.load('assets/images/samba.jpg');
+    expect(await app.changeAvatar(foto.buffer.asUint8List()), isNull);
+    expect(app.avatarUrl, startsWith('https://'));
+    final res = await NetworkAssetBundle(Uri.parse(app.avatarUrl)).load('');
+    expect(res.lengthInBytes, foto.lengthInBytes);
+    await settle(t, 2000);
+    await tapIt(t, find.byTooltip('Ganti Foto Profil'));
+    await pumpUntil(t, find.text('Pilih dari Galeri'));
+    await tapIt(t, find.text('Hapus Foto'));
+    await settle(t, 3000);
+    expect(app.avatarUrl, isEmpty);
+    await shot(t, 'avatar_ok');
     expect(find.text('Kelola Produk'), findsNothing);
     expect(find.text('Pesanan Masuk'), findsNothing);
 

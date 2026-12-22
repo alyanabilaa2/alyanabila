@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../avatar.dart';
 import '../config.dart';
 import '../data/app_state.dart';
 import '../theme.dart';
@@ -176,24 +177,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 68,
-                    height: 68,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                          colors: [Color(0xFF3A3A3A), Color(0xFF111111)]),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                        app.userName.isEmpty
-                            ? 'A'
-                            : app.userName[0].toUpperCase(),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w600)),
-                  ),
+                  EditableAvatar(key: ValueKey('foto-${app.session?['id']}')),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(

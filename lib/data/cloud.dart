@@ -172,9 +172,10 @@ class CloudService {
   }
 
   // ---------------- STORAGE ----------------
-  Future<String> uploadImage(Uint8List bytes) async {
+  Future<String> uploadImage(Uint8List bytes,
+      {String folder = 'products'}) async {
     final path =
-        'products/${DateTime.now().millisecondsSinceEpoch}_${bytes.length}.jpg';
+        '$folder/${DateTime.now().millisecondsSinceEpoch}_${bytes.length}.jpg';
     await _c.storage.from(AppConfig.storageBucket).uploadBinary(
           path,
           bytes,
