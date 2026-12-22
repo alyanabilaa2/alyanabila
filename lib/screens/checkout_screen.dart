@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'main_shell.dart';
 import 'orders_screen.dart';
+import 'tracking_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -19,6 +20,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   late final _phone = TextEditingController(text: app.userPhone);
   late final _address = TextEditingController(text: app.userAddress);
   String _payment = 'Bayar di Tempat (COD)';
+  String _courier = kCouriers.first;
   bool _busy = false;
 
   static const _payments = [
@@ -43,6 +45,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       phone: _phone.text.trim(),
       address: _address.text.trim(),
       payment: _payment,
+      courier: _courier,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -130,6 +133,41 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     : null,
               ),
               const SizedBox(height: 22),
+              const Text('Pilih Kurir',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              const Text('Layanan reguler. Paket dilacak lewat kurir ini.',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.sub)),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final k in kCouriers)
+                    ChoiceChip(
+                      avatar: Icon(Icons.local_shipping_outlined,
+                          size: 17,
+                          color:
+                              k == _courier ? Colors.white : AppColors.black),
+                      label: Text(k),
+                      selected: k == _courier,
+                      showCheckmark: false,
+                      selectedColor: AppColors.black,
+                      backgroundColor: AppColors.field,
+                      side: BorderSide.none,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      labelStyle: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color:
+                              k == _courier ? Colors.white : AppColors.text),
+                      onSelected: (_) => setState(() => _courier = k),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 22),
               const Text('Metode Pembayaran',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
@@ -198,6 +236,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 }),
               const Divider(height: 24),
               _row('Subtotal', rupiah(app.subtotal)),
+              _row('Kurir', _courier),
               _row('Ongkos Kirim', app.shipping == 0 ? 'Gratis' : rupiah(app.shipping)),
               const SizedBox(height: 6),
               _row('Total', rupiah(app.total), bold: true),
@@ -274,6 +313,8 @@ class OrderSuccessScreen extends StatelessWidget {
                   children: [
                     _kv('Kode Pesanan', order.code),
                     _kv('Jumlah Item', '${order.itemCount}'),
+                    if ((app.shipments[order.id]?.courier ?? '').isNotEmpty)
+                      _kv('Kurir', app.shipments[order.id]!.courier),
                     _kv('Pembayaran', order.payment),
                     _kv('Total', rupiah(order.total)),
                   ],

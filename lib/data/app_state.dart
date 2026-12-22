@@ -456,6 +456,7 @@ class AppState extends ChangeNotifier {
     required String phone,
     required String address,
     required String payment,
+    String courier = '',
   }) async {
     if (cart.isEmpty) return null;
     final lines = <OrderLine>[];
@@ -509,6 +510,7 @@ class AppState extends ChangeNotifier {
           'p_address': address,
           'p_payment': payment,
           'p_created_at': order.createdAt,
+          'p_courier': courier,
         });
         final saved = ShopOrder.fromMap(_cleanRow(row));
         await _db.insert('orders', {...saved.toMap(), 'id': saved.id});

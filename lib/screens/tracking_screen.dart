@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
+/// Ekspedisi reguler yang bisa dipilih pembeli (tanpa layanan instan).
 const kCouriers = [
   'JNE',
   'J&T Express',
@@ -13,7 +14,6 @@ const kCouriers = [
   'AnterAja',
   'Pos Indonesia',
   'Ninja Xpress',
-  'Kurir Toko',
 ];
 
 const _presets = [
@@ -47,8 +47,10 @@ class _ShipFormState extends State<_ShipForm> {
   final _form = GlobalKey<FormState>();
   late final _old = app.shipments[widget.order.id];
   late final _resi = TextEditingController(text: _old?.resi ?? '');
-  late String _courier =
-      kCouriers.contains(_old?.courier) ? _old!.courier : kCouriers.first;
+
+  /// Kurir pilihan pembeli tidak bisa diganti penjual.
+  late final bool _locked = (_old?.courier ?? '').isNotEmpty;
+  late String _courier = _locked ? _old!.courier : kCouriers.first;
   bool _busy = false;
 
   @override
@@ -88,6 +90,36 @@ class _ShipFormState extends State<_ShipForm> {
               Text('${widget.order.code} • ${widget.order.name}',
                   style: const TextStyle(color: AppColors.sub)),
               const SizedBox(height: 18),
+              if (_locked)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                      color: AppColors.field,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_shipping_outlined),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_courier,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700)),
+                            const Text('Kurir pilihan pembeli',
+                                style: TextStyle(
+                                    fontSize: 12, color: AppColors.sub)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.lock_outline,
+                          size: 18, color: AppColors.sub),
+                    ],
+                  ),
+                )
+              else
               DropdownButtonFormField<String>(
                 initialValue: _courier,
                 decoration: const InputDecoration(labelText: 'Kurir'),
@@ -102,7 +134,9 @@ class _ShipFormState extends State<_ShipForm> {
               TextFormField(
                 controller: _resi,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(labelText: 'Nomor Resi'),
+                decoration: InputDecoration(
+                    labelText:
+                        _locked ? 'Nomor Resi $_courier' : 'Nomor Resi'),
                 validator: (v) => (v ?? '').trim().length < 5
                     ? 'Nomor resi minimal 5 karakter'
                     : null,

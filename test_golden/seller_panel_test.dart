@@ -5,6 +5,7 @@ import 'package:atlete_trend/data/app_state.dart';
 import 'package:atlete_trend/data/seed.dart';
 import 'package:atlete_trend/models.dart';
 import 'package:atlete_trend/screens/auth_screen.dart';
+import 'package:atlete_trend/screens/checkout_screen.dart';
 import 'package:atlete_trend/screens/guide_screen.dart';
 import 'package:atlete_trend/screens/seller_shell.dart';
 import 'package:atlete_trend/screens/tracking_screen.dart';
@@ -106,6 +107,11 @@ void main() {
         address: 'Jl. Contoh No. 1, Bekasi', status: 'Dikirim',
         createdAt: now - 30 * jam);
     app.orders = [paket];
+    app.products = [seedProducts()[1].copyWith(id: 2)];
+    app.cart = [
+      const CartItem(
+          id: 1, productId: 2, size: 42, color: 0, colorName: 'Abu-abu', qty: 1)
+    ];
     app.shipments = {
       9: Shipment(9, 'JNE', 'JNE1234567890', [
         TrackEvent(now - 24 * jam, 'Paket diserahkan ke kurir', ''),
@@ -117,6 +123,7 @@ void main() {
       'login': const LoginScreen(),
       'panduan': const GuideScreen(),
       'lacak': TrackingScreen(order: paket),
+      'checkout': const CheckoutScreen(),
     }.entries) {
       await t.pumpWidget(MaterialApp(
           key: ValueKey(e.key),

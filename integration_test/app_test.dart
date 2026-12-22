@@ -166,6 +166,7 @@ void main() {
     await tapIt(t, find.text('Lanjut ke Pembayaran'));
     await pumpUntil(t, find.text('Metode Pembayaran'));
     await shot(t, 'checkout');
+    await tapIt(t, find.widgetWithText(ChoiceChip, 'AnterAja'));
     await tapIt(t, find.text('Transfer Bank'));
     await tapIt(t, find.textContaining('Bayar Rp'));
     await pumpUntil(t, find.text('Pesanan Berhasil!'), seconds: 40);
@@ -272,7 +273,9 @@ void main() {
         name: 'Penguji Otomatis',
         phone: '081234567890',
         address: 'Alamat uji otomatis',
-        payment: 'Transfer Bank'))!;
+        payment: 'Transfer Bank',
+        courier: 'SiCepat'))!;
+    expect(app.shipments[kirim.id]?.courier, 'SiCepat');
     await settle(t, 1500);
 
     // ---------- SISI PEMBELI (tamu): chat, checkout, batalkan ----------
@@ -395,14 +398,16 @@ void main() {
     await shot(t, 'seller_order');
     await tapIt(t, find.widgetWithText(ChoiceChip, 'Dikirim').last);
     await pumpUntil(t, find.text('Kirim Paket'));
-    await typeIn(
-        t, find.widgetWithText(TextFormField, 'Nomor Resi'), 'JNE1234567890');
+    expect(find.text('Kurir pilihan pembeli'), findsOneWidget);
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nomor Resi SiCepat'),
+        '001234567890');
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(t);
     await tapIt(t, find.text('Kirim Sekarang'));
     await pumpUntil(t, find.text('Perjalanan Paket'), seconds: 30);
-    await pumpUntil(t, find.text('JNE1234567890'));
+    await pumpUntil(t, find.text('001234567890'));
     await pumpUntil(t, find.text('Paket diserahkan ke kurir'));
+    await pumpUntil(t, find.text('SiCepat'));
     await shot(t, 'shipped');
     await settle(t, 2500);
     await tapIt(t, find.text('Tambah Update'));
@@ -411,6 +416,19 @@ void main() {
     await pumpUntil(t, find.text('Tambah Update'), seconds: 20);
     await pumpUntil(t, find.text('Paket tiba di kota tujuan'), seconds: 20);
     await shot(t, 'tracking_update');
+    // Penjual mencoba mengganti kurir: pilihan pembeli harus tetap dipakai.
+    expect(await app.shipOrder(kirim, 'JNE', '001234567890'), isNull);
+    expect(app.shipments[kirim.id]?.courier, 'SiCepat');
+    // Sisi pembeli: notifikasi masuk dan konfirmasi paket diterima.
+    expect(await app.login(email, 'rahasia123'), isNull);
+    await settle(t, 1500);
+    expect(app.notifications.any((n) => n.title == 'Pesanan ${kirim.code}'),
+        isTrue);
+    await tapIt(t, find.text('Paket Sudah Diterima'));
+    await tapIt(t, find.widgetWithText(TextButton, 'Sudah Diterima'));
+    await pumpUntil(t, find.text('Paket sudah diterima'), seconds: 20);
+    expect(app.orders.firstWhere((o) => o.code == kirim.code).status, 'Selesai');
+    await shot(t, 'buyer_received');
     // Bersihkan: kembalikan stok lalu hapus pesanan uji.
     await app.setOrderStatus(kirim, 'Dibatalkan');
     await app.deleteOrder(kirim);

@@ -86,6 +86,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _kv('Penerima', o.name),
             _kv('Telepon', o.phone),
             _kv('Alamat', o.address),
+            if ((app.shipments[o.id]?.courier ?? '').isNotEmpty)
+              _kv('Kurir', app.shipments[o.id]!.courier),
             _kv('Pembayaran', o.payment),
             _kv('Subtotal', rupiah(o.subtotal)),
             _kv('Ongkir', o.shipping == 0 ? 'Gratis' : rupiah(o.shipping)),
