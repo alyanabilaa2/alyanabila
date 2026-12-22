@@ -54796,7 +54796,7 @@ if(e.glw())j.push(i.$3(B.P2,"Masuk / Daftar Akun",new A.ao3(a)))
 if(!e.glw())j.push(i.$4$color(B.P3,"Keluar dari Akun",new A.ao4(a),B.bC))
 j.push(i.$4$color(B.P9,"Atur Ulang Data Lokal",new A.ao5(a),B.bC))
 j.push(B.hY)
-j.push(A.eU(A.a8("Atlete Trend v1.0.36 \u2022 Flutter + Supabase + SQLite",k,k,k,A.cP(k,k,B.c3,k,k,k,k,k,k,k,k,11.5,k,k,k,k,k,!0,k,k,k,k,k,k,k,k),k,k),k,k))
+j.push(A.eU(A.a8("Atlete Trend v1.0.37 \u2022 Flutter + Supabase + SQLite",k,k,k,A.cP(k,k,B.c3,k,k,k,k,k,k,k,k,11.5,k,k,k,k,k,!0,k,k,k,k,k,k,k,k),k,k),k,k))
 return A.eH(f,k,A.jw(j,k,B.NO,k,B.W,!1),k,k)},
 $S:64}
 A.aoh.prototype={
