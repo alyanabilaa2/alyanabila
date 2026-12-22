@@ -164,7 +164,7 @@ void main() {
 
     // ---------- CHECKOUT ----------
     await tapIt(t, find.text('Lanjut ke Pembayaran'));
-    await pumpUntil(t, find.text('Metode Pembayaran'));
+    await scrollTo(t, find.text('Pilih Kurir'));
     await shot(t, 'checkout');
     await tapIt(t, find.widgetWithText(ChoiceChip, 'AnterAja'));
     await tapIt(t, find.text('Transfer Bank'));
