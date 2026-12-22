@@ -75,6 +75,28 @@ class AppState extends ChangeNotifier {
 
     await _loadLocal();
 
+    // Tamu tidak disimpan: setiap app dibuka kembali ke halaman Masuk/Daftar.
+    if (isGuest) {
+      session = null;
+      await prefs.remove('session');
+    }
+    // Validasi sesi akun ke server (akun dihapus / token tidak berlaku -> keluar).
+    final token = session?['token'];
+    if (token is String && cloud.ready) {
+      try {
+        final u = await cloud
+            .callUser('session_user_info', {'p_token': token});
+        session = {...?session, ...u};
+        await prefs.setString('session', jsonEncode(session));
+      } on CloudError catch (e) {
+        if (!e.message.startsWith('Tidak bisa terhubung')) {
+          session = null;
+          await prefs.remove('session');
+          await _db.clear('orders');
+        }
+      }
+    }
+
     if (cloud.ready) {
       _startRealtime();
       await syncFromCloud(silent: true);
