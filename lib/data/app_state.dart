@@ -168,6 +168,7 @@ class AppState extends ChangeNotifier {
       final orderRows = await cloud.fetchOrders(_orderFilter);
       await _db.replaceAll('orders', orderRows.map(_cleanRow).toList());
       await _loadLocal();
+      await _loadShipments();
     } catch (e) {
       err = e.toString();
     }
@@ -557,7 +558,9 @@ class AppState extends ChangeNotifier {
       } catch (_) {}
     }
     await _db.update('orders', o.id!, upd.toMap());
-    await _addNotif('Status pesanan ${o.code}', 'Pesanan kamu sekarang: $status');
+    if (isSeller || !cloud.ready) {
+      await _addNotif('Pesanan ${o.code}', 'Status diubah ke $status');
+    }
     await _loadLocal();
     notifyListeners();
   }
@@ -641,6 +644,59 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     return null;
   }
+
+  // ======================= PENGIRIMAN =======================
+  Map<int, Shipment> shipments = {};
+
+  Future<void> _loadShipments() async {
+    if (!cloud.ready) return;
+    try {
+      final rows = await cloud
+          .fetchShipments(orders.map((o) => o.id).whereType<int>().toList());
+      shipments = {
+        for (final s in rows.map(Shipment.fromMap)) s.orderId: s,
+      };
+    } catch (_) {
+      return;
+    }
+    if (isSeller) return;
+    // Beri tahu pembeli bila ada perkembangan paket yang baru.
+    var changed = false;
+    for (final o in orders) {
+      final s = shipments[o.id];
+      if (s == null || s.events.isEmpty) continue;
+      final key = 'lacak_${o.id}';
+      if (s.events.length > (prefs.getInt(key) ?? 0)) {
+        final e = s.events.last;
+        await prefs.setInt(key, s.events.length);
+        await _addNotif('Pesanan ${o.code}',
+            e.note.isEmpty ? e.title : '${e.title} • ${e.note}');
+        changed = true;
+      }
+    }
+    if (changed) await _loadLocal();
+  }
+
+  Future<String?> _sellerCall(String fn, Map<String, dynamic> params) async {
+    final token = session?['token'];
+    if (!cloud.ready || token is! String) return 'Butuh koneksi internet';
+    try {
+      await cloud.callUser(fn, {'p_token': token, ...params});
+      await syncFromCloud(silent: true);
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  /// Penjual mengirim paket: status jadi Dikirim + kurir & resi.
+  Future<String?> shipOrder(ShopOrder o, String courier, String resi) =>
+      _sellerCall('ship_order',
+          {'p_id': o.id, 'p_courier': courier, 'p_resi': resi});
+
+  Future<String?> addTracking(ShopOrder o, String title, String note) =>
+      _sellerCall(
+          'add_tracking', {'p_id': o.id, 'p_title': title, 'p_note': note});
 
   // ======================= CHAT & REALTIME =======================
   List<ChatMessage> messages = [];
@@ -789,6 +845,7 @@ class AppState extends ChangeNotifier {
       } catch (_) {}
     }
     await _loadLocal();
+    await _loadShipments();
     await loadMessages();
   }
 

@@ -421,3 +421,31 @@ class ChatThread {
   final int unread;
   const ChatThread(this.thread, this.buyerName, this.last, this.unread);
 }
+
+/// Satu titik perjalanan paket.
+class TrackEvent {
+  final int time;
+  final String title;
+  final String note;
+  const TrackEvent(this.time, this.title, this.note);
+}
+
+/// Data pengiriman sebuah pesanan.
+class Shipment {
+  final int orderId;
+  final String courier;
+  final String resi;
+  final List<TrackEvent> events;
+  const Shipment(this.orderId, this.courier, this.resi, this.events);
+
+  factory Shipment.fromMap(Map<String, dynamic> m) => Shipment(
+        (m['order_id'] as num).toInt(),
+        (m['courier'] ?? '').toString(),
+        (m['resi'] ?? '').toString(),
+        [
+          for (final e in (m['events'] as List? ?? const []))
+            TrackEvent(((e as Map)['t'] as num?)?.toInt() ?? 0,
+                (e['title'] ?? '').toString(), (e['note'] ?? '').toString()),
+        ],
+      );
+}

@@ -5,6 +5,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'chat_screen.dart';
+import 'tracking_screen.dart';
 
 const kOrderStatuses = ['Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
 
@@ -24,6 +25,9 @@ class OrdersScreen extends StatefulWidget {
 
 class _OrdersScreenState extends State<OrdersScreen> {
   String? _filter;
+
+  void _track(ShopOrder o) => Navigator.push(context,
+      MaterialPageRoute(builder: (_) => TrackingScreen(order: o)));
 
   void _detail(ShopOrder o) {
     showModalBottomSheet(
@@ -86,6 +90,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _kv('Subtotal', rupiah(o.subtotal)),
             _kv('Ongkir', o.shipping == 0 ? 'Gratis' : rupiah(o.shipping)),
             _kv('Total', rupiah(o.total)),
+            if (o.status == 'Dikirim' || o.status == 'Selesai') ...[
+              const SizedBox(height: 18),
+              BlackButton(
+                label: 'Lacak Paket',
+                icon: Icons.local_shipping_outlined,
+                onTap: () {
+                  Navigator.pop(c);
+                  _track(o);
+                },
+              ),
+            ],
             if (!app.isSeller) ...[
               const SizedBox(height: 18),
               OutlinedButton.icon(
@@ -143,6 +158,15 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         color: o.status == s ? Colors.white : AppColors.text),
                     onSelected: (_) async {
                       Navigator.pop(c);
+                      if (s == 'Dikirim') {
+                        // Isi (atau perbaiki) kurir dan nomor resi.
+                        if (await showShipForm(context, o) && mounted) {
+                          toast(context, 'Paket dikirim, pembeli bisa melacak');
+                          _track(o);
+                        }
+                        return;
+                      }
+                      if (s == o.status) return;
                       await app.setOrderStatus(o, s);
                       if (mounted) toast(context, 'Status diubah ke $s');
                     },
@@ -317,6 +341,45 @@ class _OrdersScreenState extends State<OrdersScreen> {
                                       ),
                                     ],
                                   ),
+                                  if (o.status == 'Dikirim') ...[
+                                    const SizedBox(height: 12),
+                                    GestureDetector(
+                                      onTap: () => _track(o),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 10),
+                                        decoration: BoxDecoration(
+                                            color: AppColors.field,
+                                            borderRadius:
+                                                BorderRadius.circular(12)),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                                Icons.local_shipping_outlined,
+                                                size: 18),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                  app.shipments[o.id]?.events
+                                                          .lastOrNull?.title ??
+                                                      'Paket sedang dikirim',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                      fontSize: 12.5)),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            const Text('Lacak',
+                                                style: TextStyle(
+                                                    fontSize: 12.5,
+                                                    fontWeight:
+                                                        FontWeight.w700)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),

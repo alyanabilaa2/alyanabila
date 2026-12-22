@@ -100,6 +100,14 @@ class CloudService {
   Future<Map<String, dynamic>> setOrderStatus(int id, String status) =>
       callUser('set_order_status', {'p_id': id, 'p_status': status});
 
+  // ---------------- PENGIRIMAN ----------------
+  Future<List<Map<String, dynamic>>> fetchShipments(List<int> orderIds) async {
+    if (orderIds.isEmpty) return [];
+    final res =
+        await _c.from('shipments').select().inFilter('order_id', orderIds);
+    return res.map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
   // ---------------- CHAT ----------------
   Future<List<Map<String, dynamic>>> fetchMessages(String? thread) async {
     // thread null = penjual. Chat yang dihapus di sisi sendiri tidak diambil.
@@ -167,6 +175,11 @@ class CloudService {
             schema: 'public',
             table: 'messages',
             callback: (_) => onChange('messages'))
+        ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'shipments',
+            callback: (_) => onChange('orders'))
         ..subscribe();
     } catch (_) {}
   }

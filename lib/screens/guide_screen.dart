@@ -39,6 +39,8 @@ class GuideScreen extends StatelessWidget {
               'Pilih sepatu dan ukuran, masukkan ke keranjang, lalu checkout. Stok penjual langsung berkurang.'),
           const _Step(Icons.receipt_long_outlined, 'Pesanan',
               'Pesanan masuk ke penjual. Penjual mengubah statusnya, pembeli bisa membatalkan.'),
+          const _Step(Icons.local_shipping_outlined, 'Lacak paket',
+              'Penjual mengisi kurir, resi, dan update perjalanan. Pembeli melihatnya di Lacak Paket.'),
           const _Step(Icons.chat_bubble_outline_rounded, 'Chat',
               'Pembeli dan penjual bisa saling kirim pesan langsung.'),
           const _Title('Penyimpanan Data', 'Teknologi yang dipakai'),

@@ -264,6 +264,16 @@ void main() {
     await tapIt(t, find.widgetWithText(BlackButton, 'Masuk'));
     await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
     await shot(t, 'login_again');
+    // Pesanan milik akun uji, dipakai untuk tes pengiriman di sisi penjual.
+    final uji = app.products.firstWhere((p) => p.name == 'Adidas Samba');
+    expect(
+        await app.addToCart(uji, 42, uji.colors.first, uji.colorName, 1), isNull);
+    final kirim = (await app.checkout(
+        name: 'Penguji Otomatis',
+        phone: '081234567890',
+        address: 'Alamat uji otomatis',
+        payment: 'Transfer Bank'))!;
+    await settle(t, 1500);
 
     // ---------- SISI PEMBELI (tamu): chat, checkout, batalkan ----------
     await tab(t, 'Profil');
@@ -380,9 +390,30 @@ void main() {
     await shot(t, 'deleted');
 
     await tab(t, 'Pesanan');
-    await tapIt(t, find.textContaining('AT-'));
+    await tapIt(t, find.text(kirim.code));
     await scrollTo(t, find.text('Ubah Status'));
     await shot(t, 'seller_order');
+    await tapIt(t, find.widgetWithText(ChoiceChip, 'Dikirim').last);
+    await pumpUntil(t, find.text('Kirim Paket'));
+    await typeIn(
+        t, find.widgetWithText(TextFormField, 'Nomor Resi'), 'JNE1234567890');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.text('Kirim Sekarang'));
+    await pumpUntil(t, find.text('Perjalanan Paket'), seconds: 30);
+    await pumpUntil(t, find.text('JNE1234567890'));
+    await pumpUntil(t, find.text('Paket diserahkan ke kurir'));
+    await shot(t, 'shipped');
+    await settle(t, 2500);
+    await tapIt(t, find.text('Tambah Update'));
+    await tapIt(t, find.text('Paket tiba di kota tujuan'));
+    await tapIt(t, find.text('Simpan Update'));
+    await pumpUntil(t, find.text('Tambah Update'), seconds: 20);
+    await pumpUntil(t, find.text('Paket tiba di kota tujuan'), seconds: 20);
+    await shot(t, 'tracking_update');
+    // Bersihkan: kembalikan stok lalu hapus pesanan uji.
+    await app.setOrderStatus(kirim, 'Dibatalkan');
+    await app.deleteOrder(kirim);
     ErrorWidget.builder = originalErrorBuilder;
   });
 }

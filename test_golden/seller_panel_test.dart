@@ -7,6 +7,7 @@ import 'package:atlete_trend/models.dart';
 import 'package:atlete_trend/screens/auth_screen.dart';
 import 'package:atlete_trend/screens/guide_screen.dart';
 import 'package:atlete_trend/screens/seller_shell.dart';
+import 'package:atlete_trend/screens/tracking_screen.dart';
 import 'package:atlete_trend/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,9 +98,25 @@ void main() {
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     app.session = null;
+    final now = DateTime(2026, 12, 22, 15).millisecondsSinceEpoch;
+    const jam = 3600000;
+    final paket = ShopOrder(
+        id: 9, code: 'AT-261222-00009', lines: const [], subtotal: 0,
+        shipping: 0, total: 0, name: 'Budi', phone: '', payment: 'COD',
+        address: 'Jl. Contoh No. 1, Bekasi', status: 'Dikirim',
+        createdAt: now - 30 * jam);
+    app.orders = [paket];
+    app.shipments = {
+      9: Shipment(9, 'JNE', 'JNE1234567890', [
+        TrackEvent(now - 24 * jam, 'Paket diserahkan ke kurir', ''),
+        TrackEvent(now - 10 * jam, 'Paket menuju kota tujuan', 'Jakarta'),
+        TrackEvent(now, 'Paket tiba di kota tujuan', 'Bekasi'),
+      ]),
+    };
     for (final e in {
       'login': const LoginScreen(),
       'panduan': const GuideScreen(),
+      'lacak': TrackingScreen(order: paket),
     }.entries) {
       await t.pumpWidget(MaterialApp(
           key: ValueKey(e.key),
