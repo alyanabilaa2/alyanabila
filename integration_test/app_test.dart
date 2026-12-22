@@ -40,8 +40,13 @@ Future<void> scrollTo(WidgetTester t, Finder f) async {
   for (int i = 0; i < 18 && f.evaluate().isEmpty; i++) {
     await settle(t, 300);
     if (f.evaluate().isNotEmpty) break;
-    final scrollables = find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    // Abaikan area scroll di dalam kolom teks.
+    final scrollables = find.byElementPredicate((e) {
+      final w = e.widget;
+      return w is Scrollable &&
+          w.axisDirection == AxisDirection.down &&
+          e.findAncestorWidgetOfExactType<EditableText>() == null;
+    });
     if (scrollables.evaluate().isEmpty) break;
     final dy = i < 8 ? -250.0 : 250.0;
     await t.drag(scrollables.last, Offset(0, dy), warnIfMissed: false);
