@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'guide_screen.dart';
 import 'main_shell.dart';
 import 'seller_shell.dart';
 
@@ -328,6 +329,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(fontWeight: FontWeight.w500)),
           ),
         ),
+        const SizedBox(height: 12),
+        const DemoSellerButton(),
         const SizedBox(height: 22),
         Center(
           child: Wrap(
@@ -346,7 +349,17 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 16),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const GuideScreen())),
+            icon: const Icon(Icons.help_outline_rounded,
+                size: 18, color: AppColors.text),
+            label: const Text('Panduan Penggunaan',
+                style: TextStyle(color: AppColors.text, fontSize: 13)),
+          ),
+        ),
         Center(
           child: TextButton.icon(
             onPressed: () => Navigator.push(context,

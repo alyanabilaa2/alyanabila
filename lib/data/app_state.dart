@@ -848,6 +848,19 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Masuk ke akun demo penjual (untuk penguji), tanpa password.
+  Future<String?> loginDemoSeller() async {
+    if (!cloud.ready) return 'Tidak terhubung ke server. Periksa internet kamu.';
+    try {
+      final u = await cloud.callUser('login_demo_seller', {});
+      await _applySession(u);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
   /// Masuk ke panel penjual: login biasa + kode toko (sekali saja).
   Future<String?> loginAsSeller(
       String email, String password, String code) async {

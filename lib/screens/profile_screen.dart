@@ -8,6 +8,7 @@ import 'about_screen.dart';
 import 'auth_screen.dart';
 import 'chat_screen.dart';
 import 'contact_screen.dart';
+import 'guide_screen.dart';
 import 'main_shell.dart';
 import 'manage_products_screen.dart';
 import 'notifications_screen.dart';
@@ -332,6 +333,8 @@ class ProfileScreen extends StatelessWidget {
                 child: Text('Tentang',
                     style: TextStyle(color: AppColors.sub, fontSize: 12.5)),
               ),
+              tile(Icons.help_outline_rounded, 'Panduan Penggunaan',
+                  () => push(const GuideScreen())),
               tile(Icons.storefront_outlined, 'Tentang Atlete Trend',
                   () => push(const AboutScreen())),
               tile(Icons.support_agent_outlined, 'Hubungi Kami',

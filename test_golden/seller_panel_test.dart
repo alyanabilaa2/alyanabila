@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:atlete_trend/data/app_state.dart';
 import 'package:atlete_trend/data/seed.dart';
 import 'package:atlete_trend/models.dart';
+import 'package:atlete_trend/screens/auth_screen.dart';
+import 'package:atlete_trend/screens/guide_screen.dart';
 import 'package:atlete_trend/screens/seller_shell.dart';
 import 'package:atlete_trend/theme.dart';
 import 'package:flutter/material.dart';
@@ -88,5 +90,25 @@ void main() {
           matchesGoldenFile('goldens/seller_${tab.toLowerCase()}.png'));
     }
     expect(Directory('test_golden/goldens').existsSync(), isTrue);
+  });
+
+  testWidgets('Halaman masuk dan panduan tampil tanpa error', (t) async {
+    t.view.physicalSize = const Size(1080, 2640);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    app.session = null;
+    for (final e in {
+      'login': const LoginScreen(),
+      'panduan': const GuideScreen(),
+    }.entries) {
+      await t.pumpWidget(MaterialApp(
+          key: ValueKey(e.key),
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          home: e.value));
+      await t.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp),
+          matchesGoldenFile('goldens/${e.key}.png'));
+    }
   });
 }

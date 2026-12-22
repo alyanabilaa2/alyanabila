@@ -301,83 +301,73 @@ void main() {
     await pumpUntil(t, find.text('Panel Penjual'));
     await typeIn(t, find.widgetWithText(TextFormField, 'Email'), email);
     await typeIn(t, find.widgetWithText(TextFormField, 'Password'), 'rahasia123');
-    const sellerCode = String.fromEnvironment('SELLER_CODE');
-    if (sellerCode.isEmpty) {
-      // Tanpa kode yang benar, pembeli tidak bisa masuk panel penjual.
-      await typeIn(t, find.widgetWithText(TextFormField, 'Kode Toko'), 'SALAH-123');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await settle(t);
-      await tapIt(t, find.widgetWithText(BlackButton, 'Masuk ke Panel Penjual'));
-      await settle(t, 4000);
-      expect(find.text('Panel Penjual'), findsOneWidget);
-      await shot(t, 'seller_code_rejected');
-    } else {
-      await typeIn(t, find.widgetWithText(TextFormField, 'Kode Toko'), sellerCode);
-      FocusManager.instance.primaryFocus?.unfocus();
-      await settle(t);
-      await tapIt(t, find.widgetWithText(BlackButton, 'Masuk ke Panel Penjual'));
-      await pumpUntil(t, find.text('Sedang Tren'), seconds: 30);
-      await tab(t, 'Profil');
-      await pumpUntil(t, find.text('Penjual (Admin)'));
-      // ---------- CRUD PRODUK ----------
-      await tab(t, 'Profil');
-      await pumpUntil(t, find.text('Kelola Produk'));
-      await shot(t, 'profile');
-      await tapIt(t, find.text('Kelola Produk'));
-      await pumpUntil(t, find.text('Produk Baru'));
-      await shot(t, 'manage_products');
-      await tapIt(t, find.text('Produk Baru'));
-      await pumpUntil(t, find.text('Foto Produk'));
-      // CREATE
-      await tapIt(t, find.text('Tambah'));
-      await tapIt(t, find.byKey(const Key('sample-3')));
-      await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
-      await typeIn(t, find.widgetWithText(TextFormField, 'Merek'), 'Puma');
-      await typeIn(t, find.widgetWithText(TextFormField, 'Harga'), '1250000');
-      await typeIn(t, find.widgetWithText(TextFormField, 'Deskripsi'), 'Produk uji otomatis untuk memastikan CRUD berjalan.');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await settle(t);
-      await shot(t, 'form_create');
-      await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Produk'));
-      await pumpUntil(t, find.text('Cari produk...'), seconds: 30);
-      await t.enterText(find.byType(TextField).first, 'Test Sneaker');
-      await settle(t);
-      await pumpUntil(t, find.text('Test Sneaker E2E'), seconds: 30);
-      await shot(t, 'created');
-      // UPDATE
-      await tapIt(t, find.descendant(
-          of: find.ancestor(
-              of: find.text('Test Sneaker E2E'), matching: find.byType(ListTile)),
-          matching: find.byTooltip('Ubah')));
-      await pumpUntil(t, find.text('Ubah Produk'));
-      await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E Edited');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await settle(t);
-      await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Perubahan'));
-      await pumpUntil(t, find.text('Kelola Produk'), seconds: 30);
-      await t.enterText(find.byType(TextField).first, 'E2E Edited');
-      await settle(t);
-      await pumpUntil(t, find.text('Test Sneaker E2E Edited'), seconds: 30);
-      await shot(t, 'updated');
-      // DELETE
-      await tapIt(t, find.descendant(
-          of: find.ancestor(
-              of: find.text('Test Sneaker E2E Edited'),
-              matching: find.byType(ListTile)),
-          matching: find.byTooltip('Hapus')));
-      await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
-      await settle(t, 3000);
-      expect(find.text('Test Sneaker E2E Edited'), findsNothing);
-      await shot(t, 'deleted');
-      await back(t);
+    // Tanpa kode yang benar, pembeli tidak bisa masuk panel penjual.
+    await typeIn(t, find.widgetWithText(TextFormField, 'Kode Toko'), 'SALAH-123');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.widgetWithText(BlackButton, 'Masuk ke Panel Penjual'));
+    await settle(t, 4000);
+    expect(find.text('Panel Penjual'), findsOneWidget);
+    await shot(t, 'seller_code_rejected');
+    await back(t);
 
-      await tapIt(t, find.text('Pesanan Masuk'));
-      await pumpUntil(t, find.textContaining('AT-'));
-      await tapIt(t, find.textContaining('AT-'));
-      await scrollTo(t, find.text('Ubah Status'));
-      await shot(t, 'seller_order');
-      await back(t);
-    }
+    // ---------- PANDUAN & DEMO PENJUAL ----------
+    await tapIt(t, find.text('Panduan Penggunaan'));
+    await pumpUntil(t, find.text('Fitur CRUD Produk'));
+    await shot(t, 'guide');
+    await back(t);
+    await tapIt(t, find.text('Coba Demo Penjual'));
+    await pumpUntil(t, find.text('PANEL PENJUAL'), seconds: 30);
+    await shot(t, 'seller_dashboard');
+    await tab(t, 'Produk');
+    await tapIt(t, find.text('Produk Baru'));
+    await pumpUntil(t, find.text('Foto Produk'));
+    // CREATE
+    await tapIt(t, find.text('Tambah'));
+    await tapIt(t, find.byKey(const Key('sample-3')));
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Merek'), 'Puma');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Harga'), '1250000');
+    await typeIn(t, find.widgetWithText(TextFormField, 'Deskripsi'), 'Produk uji otomatis untuk memastikan CRUD berjalan.');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await shot(t, 'form_create');
+    await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Produk'));
+    await pumpUntil(t, find.text('Cari produk...'), seconds: 30);
+    await t.enterText(find.byType(TextField).first, 'Test Sneaker');
+    await settle(t);
+    await pumpUntil(t, find.text('Test Sneaker E2E'), seconds: 30);
+    await shot(t, 'created');
+    // UPDATE
+    await tapIt(t, find.descendant(
+        of: find.ancestor(
+            of: find.text('Test Sneaker E2E'), matching: find.byType(ListTile)),
+        matching: find.byTooltip('Ubah')));
+    await pumpUntil(t, find.text('Ubah Produk'));
+    await typeIn(t, find.widgetWithText(TextFormField, 'Nama Produk'), 'Test Sneaker E2E Edited');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await tapIt(t, find.widgetWithText(BlackButton, 'Simpan Perubahan'));
+    await pumpUntil(t, find.text('Kelola Produk'), seconds: 30);
+    await t.enterText(find.byType(TextField).first, 'E2E Edited');
+    await settle(t);
+    await pumpUntil(t, find.text('Test Sneaker E2E Edited'), seconds: 30);
+    await shot(t, 'updated');
+    // DELETE
+    await tapIt(t, find.descendant(
+        of: find.ancestor(
+            of: find.text('Test Sneaker E2E Edited'),
+            matching: find.byType(ListTile)),
+        matching: find.byTooltip('Hapus')));
+    await tapIt(t, find.widgetWithText(TextButton, 'Hapus'));
+    await settle(t, 3000);
+    expect(find.text('Test Sneaker E2E Edited'), findsNothing);
+    await shot(t, 'deleted');
+
+    await tab(t, 'Pesanan');
+    await tapIt(t, find.textContaining('AT-'));
+    await scrollTo(t, find.text('Ubah Status'));
+    await shot(t, 'seller_order');
     ErrorWidget.builder = originalErrorBuilder;
   });
 }
